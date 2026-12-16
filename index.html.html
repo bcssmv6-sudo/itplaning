@@ -1,0 +1,3039 @@
+<!DOCTYPE html>
+<html lang="lo"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Planing 2027">
+  <title>Planing 2027 • ຊີວິດທີ່ດີຕ້ອງມີການວາງແຜນ</title>
+  <link id="pwa-manifest" rel="manifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Lao', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    body.dark-mode {
+      background-color: #0B1120;
+      color: #F1F5F9;
+    }
+    body.dark-mode .bg-white {
+      background-color: #1E293B !important;
+      border-color: #334155 !important;
+      color: #F8FAFC !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-50\/60,
+    body.dark-mode .bg-slate-50\/70 {
+      background-color: #0F172A !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #F8FAFC !important;
+    }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 {
+      color: #CBD5E1 !important;
+    }
+    body.dark-mode .text-slate-500 {
+      color: #94A3B8 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select {
+      background-color: #0F172A !important;
+      border-color: #475569 !important;
+      color: #F8FAFC !important;
+    }
+    body.dark-mode ::-webkit-scrollbar-track {
+      background: #0F172A;
+    }
+    body.dark-mode ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    body.dark-mode ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+    @media print {
+      header, aside, #mobile-bottom-nav, #toast, #search-modal, #quick-add-modal, #confirm-modal, #install-modal, #cloud-config-modal, footer, button[onclick*="deleteWeeklyRow"], button[onclick*="duplicateWeeklyRow"], button[onclick*="cycleWeeklyCellColor"], button[onclick*="addWeeklyRow"], button[onclick*="resetWeeklyDefault"] {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .lg\:col-span-9 {
+        grid-column: span 12 / span 12 !important;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    [contenteditable="true"]:hover {
+      outline: 1px dashed #3B82F6;
+      background-color: rgba(239, 246, 255, 0.35);
+    }
+    [contenteditable="true"]:focus {
+      outline: 2px solid #1E3A8A;
+      background-color: #EFF6FF;
+      color: #0F172A !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 transform transition-all duration-300 translate-y-2 opacity-0 hidden">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+      <span id="toast-icon">☁️</span>
+      <span id="toast-msg">ບັນທຶກ &amp; Sync ຂຶ້ນ Cloud ສຳເລັດ!</span>
+    </div>
+  </div>
+
+  <!-- GLOBAL SEARCH MODAL -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-start justify-center pt-16 p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 border-b border-slate-200 pb-3">
+        <span class="text-lg">🔍</span>
+        <input type="text" id="global-search-input" oninput="runGlobalSearch(this.value)" placeholder="ຄົ້ນຫາ Idea, ປຶ້ມ, ລາຍງານ, ປະຊຸມ ຫຼື ຕາຕະລາງ..." class="flex-1 text-sm font-medium focus:outline-none bg-transparent">
+        <button onclick="closeGlobalSearch()" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg bg-slate-100">ESC</button>
+      </div>
+      <div id="global-search-results" class="max-h-80 overflow-y-auto space-y-2 text-xs">
+        <div class="text-center py-6 text-slate-400">ພິມຄຳຄົ້ນຫາເພື່ອຊອກຫາຂໍ້ມູນທັງໝົດໃນເວັບໄຊ...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ADD UNIVERSAL MODAL -->
+  <div id="quick-add-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-extrabold text-slate-900">⚡ ເພີ່ມຂໍ້ມູນດ່ວນ (Quick Add)</h3>
+        <button onclick="closeQuickAddModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+        <button onclick="switchQuickAddType('idea')" id="qa-tab-idea" class="py-2 rounded-xl bg-blue-900 text-white transition">💡 ຈົດ Idea</button>
+        <button onclick="switchQuickAddType('report')" id="qa-tab-report" class="py-2 rounded-xl bg-slate-100 text-slate-700 transition">📌 ສົ່ງລາຍງານ</button>
+        <button onclick="switchQuickAddType('meeting')" id="qa-tab-meeting" class="py-2 rounded-xl bg-slate-100 text-slate-700 transition">🤝 ນັດປະຊຸມ</button>
+        <button onclick="switchQuickAddType('book')" id="qa-tab-book" class="py-2 rounded-xl bg-slate-100 text-slate-700 transition">📚 ເພີ່ມປຶ້ມ</button>
+      </div>
+      <div id="qa-form-body" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- FLOATING ACTION BUTTON -->
+  <button onclick="openQuickAddModal('idea')" title="ເພີ່ມຂໍ້ມູນດ່ວນ" class="fixed bottom-20 md:bottom-6 right-6 z-40 w-14 h-14 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white shadow-2xl border-2 border-blue-400/40 flex items-center justify-center text-2xl font-extrabold transition transform hover:scale-105 active:scale-95">
+    +
+  </button>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">ຢືນຢັນການດຳເນີນການ</h3>
+      <p id="modal-desc" class="text-sm text-slate-600">ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການດຳເນີນການນີ້?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">ຍົກເລີກ</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white shadow transition">ຢືນຢັນ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA INSTALL GUIDE MODAL -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-extrabold text-slate-900">📲 ຕິດຕັ້ງແອັບລົງຄອມ &amp; ໂທລະສັບ</h3>
+        <button onclick="document.getElementById('install-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700">
+        <div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-300">
+          <p class="font-bold text-slate-900 mb-1">💻 ສຳລັບຄອມພິວເຕີ (Chrome / Edge):</p>
+          <p>1. ກົດປຸ່ມ <strong>ຈຸດ 3 ຈຸດ (⋮)</strong> ມຸມຂວາເທິງຂອງບຣາວເຊີ<br>2. ເລືອກ <strong>"Cast, save, and share" ➔ "Install Planing 2027..."</strong> (ຫຼື ກົດໄອຄອນຕິດຕັ້ງຢູ່ແຖບ URL)</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
+          <p class="font-bold text-blue-950 mb-1">🍎 ສຳລັບ iPhone (ເປີດໃນ Safari):</p>
+          <p>1. ກົດປຸ່ມ <strong>Share (ສີ່ຫຼ່ຽມມີລູກສອນຊີ້ຂຶ້ນ)</strong> ດ້ານລຸ່ມ<br>2. ເລືອກ <strong>"Add to Home Screen" (ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ)</strong> ➔ ກົດ <strong>Add</strong></p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <p class="font-bold text-emerald-950 mb-1">🤖 ສຳລັບ Android (ເປີດໃນ Chrome):</p>
+          <p>1. ກົດປຸ່ມ <strong>ຈຸດ 3 ຈຸດ (⋮)</strong> ມຸມຂວາເທິງ<br>2. ເລືອກ <strong>"Install app"</strong> ຫຼື <strong>"Add to Home screen"</strong></p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="document.getElementById('install-modal').classList.add('hidden')" class="w-full py-2.5 rounded-xl text-sm font-bold bg-blue-900 hover:bg-blue-800 text-white transition">ເຂົ້າໃຈແລ້ວ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH / LOGIN SCREEN -->
+  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-7 sm:p-8 border border-slate-200 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-blue-950 text-white flex items-center justify-center text-2xl font-extrabold mx-auto shadow-lg">
+          P27
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Planing</h1>
+        <p class="text-sm font-medium text-blue-900">ຊີວິດທີ່ດີຕ້ອງມີການວາງແຜນ</p>
+      </div>
+
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+        <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-xl bg-white text-blue-950 shadow-sm transition">ເຂົ້າສູ່ລະບົບ</button>
+        <button id="tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-slate-500 hover:text-slate-800 transition">ສ້າງບັນຊີໃໝ່</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleEmailAuth(event)" class="space-y-3.5">
+        <div id="register-name-wrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1">ຊື່ຜູ້ໃຊ້ງານ</label>
+          <input type="text" id="auth-name" placeholder="ໃສ່ຊື່ຂອງທ່ານ..." class="w-full text-sm border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-800">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ອີເມວ (Gmail / Email)</label>
+          <input type="email" id="auth-email" required placeholder="example@gmail.com" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-800">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ລະຫັດຜ່ານ</label>
+          <input type="password" id="auth-password" required placeholder="••••••••" class="w-full text-sm border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-800">
+        </div>
+        <button type="submit" id="auth-submit-btn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm py-3 rounded-xl shadow-md transition">
+          ເຂົ້າສູ່ລະບົບ
+        </button>
+      </form>
+
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-3 text-xs text-slate-400">ຫຼື</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="handleGoogleLogin()" class="w-full flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm py-2.5 px-4 rounded-xl border border-slate-300 shadow-sm transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"></path>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"></path>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"></path>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"></path>
+          </svg>
+          <span>ເຂົ້າສູ່ລະບົບດ້ວຍ Google (Gmail)</span>
+        </button>
+
+        <button onclick="handleQuickGuestLogin()" class="w-full text-xs font-semibold text-slate-500 hover:text-blue-900 py-2 rounded-xl hover:bg-slate-50 transition">
+          ⚡ ເຂົ້າໃຊ້ງານທັນທີ (ບໍ່ຕ້ອງໃສ່ລະຫັດ)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE APP -->
+  <div id="app-workspace" class="flex-1 flex flex-col">
+
+    <!-- TOP NAVIGATION HEADER -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebarMenu()" aria-label="ເປີດເມນູ" class="p-2.5 rounded-xl bg-slate-800 hover:bg-blue-700 text-white border border-slate-700 transition flex flex-col justify-center items-center gap-1.5 w-10 h-10 shadow-sm">
+            <span class="block w-5 h-0.5 bg-white rounded-full"></span>
+            <span class="block w-5 h-0.5 bg-white rounded-full"></span>
+            <span class="block w-5 h-0.5 bg-white rounded-full"></span>
+          </button>
+
+          <div onclick="switchPage('dashboard')" class="flex items-center gap-2.5 cursor-pointer">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-white shadow text-sm">
+              P27
+            </div>
+            <div>
+              <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white leading-tight">Welcome to Planning</h1>
+              <p class="text-[10px] sm:text-xs text-blue-300 font-medium">ຊີວິດທີ່ດີຕ້ອງມີການວາງແຜນ</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openGlobalSearch()" title="ຄົ້ນຫາດ່ວນ (Ctrl+K)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+            <span>🔍</span>
+            <span class="hidden md:inline">ຄົ້ນຫາ</span>
+          </button>
+
+          <button onclick="toggleDarkMode()" id="theme-toggle-btn" title="ປ່ຽນໂໝດສີໜ້າຈໍ" class="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold p-2 rounded-xl border border-slate-700 transition">
+            🌙
+          </button>
+
+          <div id="sync-status-badge" class="hidden xl:flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs text-emerald-400 font-semibold">
+            <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="sync-status-text">Online • Cloud Sync ແລ້ວ</span>
+          </div>
+
+          <button onclick="triggerInstallApp()" class="bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <span>📲</span>
+            <span class="hidden sm:inline">ຕິດຕັ້ງແອັບ</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 bg-slate-800/80 pl-2.5 pr-1.5 py-1 rounded-xl border border-slate-700">
+            <span id="user-display-email" class="hidden sm:inline text-xs font-semibold text-blue-200 max-w-[110px] truncate">Personal</span>
+            <button id="auth-header-btn" onclick="openAuthScreen()" class="bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition">ເຂົ້າສູ່ລະບົບ</button>
+            <button id="auth-header-logout-btn" onclick="confirmLogout()" title="ອອກຈາກລະບົບ" class="hidden bg-red-600/90 hover:bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition">🚪 ອອກ</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SLIDE-OUT HAMBURGER MENU DRAWER -->
+    <div id="menu-backdrop" onclick="closeSidebarMenu()" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm transition-opacity hidden"></div>
+    <aside id="sidebar-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-slate-900 text-white shadow-2xl border-r border-slate-800 transform transition-transform duration-300 flex flex-col justify-between -translate-x-full">
+      <div class="p-5 space-y-5 overflow-y-auto">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-sm">P27</div>
+            <div>
+              <div class="font-extrabold text-sm text-white">ເມນູຫຼັກ Planing</div>
+              <div class="text-[11px] text-blue-300">ເລືອກໝວດໝູ່ທີ່ຕ້ອງການ</div>
+            </div>
+          </div>
+          <button onclick="closeSidebarMenu()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold transition">
+            ✕
+          </button>
+        </div>
+
+        <nav class="space-y-1.5">
+          <button onclick="selectMenuPage('dashboard')" id="nav-dashboard" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-bold bg-blue-600 text-white flex items-center gap-3 transition">
+            <span>📊</span> <span>ໜ້າຫຼັກ (Dashboard)</span>
+          </button>
+          <button onclick="selectMenuPage('weekly')" id="nav-weekly" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 flex items-center gap-3 transition">
+            <span>🗓️</span> <span>ຕາຕະລາງປະຈຳອາທິດ</span>
+          </button>
+          <button onclick="selectMenuPage('daily')" id="nav-daily" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 flex items-center gap-3 transition">
+            <span>✅</span> <span>ບັນທຶກລາຍວັນ &amp; ທົບທວນ</span>
+          </button>
+          <button onclick="selectMenuPage('ideas')" id="nav-ideas" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 flex items-center gap-3 transition">
+            <span>💡</span> <span>ຄັງຈົດໂນດ Idea</span>
+          </button>
+          <button onclick="selectMenuPage('books')" id="nav-books" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 flex items-center gap-3 transition">
+            <span>📚</span> <span>ບັນທຶກການອ່ານປຶ້ມ</span>
+          </button>
+          <button onclick="selectMenuPage('reports')" id="nav-reports" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 flex items-center gap-3 transition">
+            <span>📌</span> <span>ສົ່ງລາຍງານ &amp; ປະຊຸມ</span>
+          </button>
+        </nav>
+
+        <div class="pt-4 border-t border-slate-800 space-y-2">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1">ຈັດການຂໍ້ມູນ &amp; Cloud Sync</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportBackup(); closeSidebarMenu();" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl border border-slate-700 transition text-center">
+              💾 ສຳຮອງ
+            </button>
+            <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl border border-slate-700 transition cursor-pointer text-center">
+              📂 ກູ້ຄືນ
+              <input type="file" accept=".json" onchange="importBackup(event); closeSidebarMenu();" class="hidden">
+            </label>
+          </div>
+          <button onclick="openCloudConfigModal(); closeSidebarMenu();" class="w-full bg-blue-950 hover:bg-blue-900 text-blue-200 text-xs font-semibold py-2 px-3 rounded-xl border border-blue-800 transition text-center">
+            ☁️ ຕັ້ງຄ່າ Cloud Sync (Firebase)
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-800 bg-slate-950/50 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] text-slate-400">ບັນຊີປັດຈຸບັນ</div>
+          <div id="drawer-user-email" class="text-xs font-bold text-blue-200 truncate">ໂໝດທົ່ວໄປ (Personal)</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="drawer-auth-btn" onclick="closeSidebarMenu(); openAuthScreen();" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">ເຂົ້າສູ່ລະບົບ</button>
+          <button id="drawer-logout-btn" onclick="closeSidebarMenu(); confirmLogout();" class="hidden bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl transition">🚪 ອອກ</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- SIDEBAR WIDGETS (FOCUS TIMER & QUICK MEMO) -->
+        <aside class="lg:col-span-3 space-y-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">⏱️ ໂມງຈັບເວລາໂຟກັສ</h3>
+              <span id="timer-mode-badge" class="text-[11px] font-bold bg-blue-50 text-blue-900 px-2 py-0.5 rounded-full">25 ນາທີ</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 py-1">
+              <button onclick="adjustPomodoroMinutes(-5)" title="ຫຼຸດ 5 ນາທີ" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">-5m</button>
+              <button onclick="adjustPomodoroMinutes(-1)" title="ຫຼຸດ 1 ນາທີ" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">-1m</button>
+              <div id="pomodoro-display" class="text-3xl font-extrabold font-mono text-center text-slate-900 px-1">25:00</div>
+              <button onclick="adjustPomodoroMinutes(1)" title="ເພີ່ມ 1 ນາທີ" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">+1m</button>
+              <button onclick="adjustPomodoroMinutes(5)" title="ເພີ່ມ 5 ນາທີ" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">+5m</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="custom-timer-mins" min="1" max="180" value="25" placeholder="ນາທີ" class="w-16 text-xs font-bold text-center border border-slate-200 rounded-xl py-1.5 bg-slate-50 focus:outline-none focus:border-blue-800">
+              <button onclick="applyCustomPomodoroInput()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold py-1.5 px-2.5 rounded-xl transition">⚙️ ຕັ້ງເວລາເອງ</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="pomodoro-start-btn" onclick="togglePomodoro()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold py-2 rounded-xl transition">▶ ເລີ່ມ</button>
+              <button onclick="resetPomodoro(25)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 rounded-xl transition">↺ 25m</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="resetPomodoro(5)" class="text-[11px] font-semibold text-slate-500 hover:text-blue-900 py-1.5 rounded-lg bg-slate-50 transition">☕ ພັກ 5m</button>
+              <button onclick="resetPomodoro(45)" class="text-[11px] font-semibold text-slate-500 hover:text-blue-900 py-1.5 rounded-lg bg-slate-50 transition">🔥 ໂຟກັສ 45m</button>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">📝 ບັນທຶກສັ້ນໆ (Quick Memo)</h3>
+            <textarea id="quick-memo" rows="5" onchange="saveQuickMemo(this.value)" onblur="saveQuickMemo(this.value)" placeholder="ຈົດສິ່ງທີ່ຕ້ອງຈື່ໄວ້ບ່ອນນີ້..." class="w-full text-xs border border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800"></textarea>
+          </div>
+        </aside>
+
+        <!-- PAGES CONTAINER -->
+        <div class="lg:col-span-9">
+
+          <!-- =========================================================
+               PAGE 1: DASHBOARD
+          ========================================================= -->
+          <section id="page-dashboard" class="page-section space-y-6">
+            <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white p-6 sm:p-7 rounded-3xl shadow-md relative overflow-hidden">
+              <div class="relative z-10 max-w-2xl space-y-2">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-blue-600/30 border border-blue-400/30 text-blue-200 px-3 py-1 rounded-full">
+                  2027 LIFE &amp; WORKSPACE
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome to Planning</h2>
+                <p class="text-sm sm:text-base text-blue-200 font-medium">ຊີວິດທີ່ດີຕ້ອງມີການວາງແຜນ</p>
+              </div>
+            </div>
+
+            <div id="backup-reminder-banner" class="bg-amber-50 border border-amber-300 text-amber-950 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm font-semibold">
+                🛡️ <strong>ແຈ້ງເຕືອນຄວາມປອດໄພຂໍ້ມູນ:</strong> ຄົບຮອບ 30 ມື້ແລ້ວ ຄວນກົດສຳຮອງຂໍ້ມູນເກັບໄວ້ໃນ Google Drive ປ້ອງກັນກໍລະນີຂໍ້ມູນສູນຫາຍ.
+              </div>
+              <button onclick="exportBackup()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 transition">
+                💾 ສຳຮອງດຽວນີ້
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div id="report-countdown-card" onclick="switchPage('reports')" class="bg-white p-5 rounded-2xl border border-blue-200 shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-bold text-blue-800 uppercase tracking-wider">⏳ ນັບຖອຍຫຼັງວັນສົ່ງລາຍງານ</div>
+                  <div id="countdown-main-text" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">📅 ລາຍການຕໍ່ໄປ: 02 ມັງກອນ 2027</div>
+                  <div id="countdown-sub-text" class="text-xs text-slate-500 mt-0.5">ຕິດຕາມຄວາມພ້ອມສອບເສັງ (ການສອນ / ສອບເສັງ)</div>
+                </div>
+                <span class="text-2xl">📌</span>
+              </div>
+
+              <div id="next-activity-card" onclick="switchPage('weekly')" class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm hover:border-emerald-400 transition cursor-pointer flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">🕒 ກິດຈະກຳຕໍ່ໄປຂອງມື້ນີ້</div>
+                  <div id="next-activity-title" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">ມື້ນີ້ແມ່ນວັນພຸດ</div>
+                  <div id="next-activity-sub" class="text-xs text-slate-500 mt-0.5">ຍັງບໍ່ມີຂໍ້ມູນໃນຕາຕະລາງ — ກົດເພື່ອເຕີມຂໍ້ມູນເອງໄດ້</div>
+                </div>
+                <span class="text-2xl">🗓️</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div onclick="switchPage('reports')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition cursor-pointer">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-xs font-bold text-slate-500">ຄວາມຄືບໜ້າສົ່ງລາຍງານ</span>
+                  <span id="kpi-reports-pct" class="text-xs font-extrabold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full">0%</span>
+                </div>
+                <div id="kpi-reports" class="text-2xl font-extrabold text-slate-900">0 / 8</div>
+                <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+                  <div id="kpi-reports-bar" class="bg-blue-900 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div onclick="switchPage('ideas')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition cursor-pointer">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-xs font-bold text-slate-500">ຄັງຈົດໂນດ Idea</span>
+                  <span class="text-lg">💡</span>
+                </div>
+                <div id="kpi-ideas" class="text-2xl font-extrabold text-slate-900">2 ໄອເດຍ</div>
+                <p class="text-xs text-slate-500 mt-2">ກົດເພື່ອຈົດບັນທຶກໄອເດຍໃໝ່</p>
+              </div>
+
+              <div onclick="switchPage('books')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition cursor-pointer">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-xs font-bold text-slate-500">ບັນທຶກການອ່ານປຶ້ມ</span>
+                  <span class="text-lg">📚</span>
+                </div>
+                <div id="kpi-books" class="text-2xl font-extrabold text-slate-900">1 ເຫຼັ້ມ</div>
+                <p id="kpi-books-goal" class="text-xs text-slate-500 mt-2">ເປົ້າໝາຍປີ 2027: ຈົບ 0 / 12 ເຫຼັ້ມ</p>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">📈 ສະຫຼຸບຄວາມຄືບໜ້າ ແລະ ຄວາມສະໝ່ຳສະເໝີ (2027)</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">ຕິດຕາມການເຮັດວຽກລາຍວັນ, ການອ່ານປຶ້ມ, ການອອກສວນ ແລະ ໂປຣເຈັກ AI</p>
+                </div>
+                <span id="stat-daily-rate" class="text-xs font-extrabold bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full">ລາຍວັນ 0 ວັນ</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span class="text-slate-700">✅ ຄວາມສະໝ່ຳສະເໝີລາຍວັນ</span>
+                    <span id="bar-daily-pct" class="text-blue-900">0%</span>
+                  </div>
+                  <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                    <div id="bar-daily-fill" class="bg-blue-700 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                  <p id="bar-daily-caption" class="text-[11px] text-slate-500">ບັນທຶກມີການເຄື່ອນໄຫວ 0 ວັນ</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span class="text-slate-700">📚 ເປົ້າໝາຍອ່ານປຶ້ມ (12 ເຫຼັ້ມ)</span>
+                    <span id="bar-books-pct" class="text-indigo-900">0%</span>
+                  </div>
+                  <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                    <div id="bar-books-fill" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                  <p id="bar-books-caption" class="text-[11px] text-slate-500">ອ່ານຈົບ 0 / 12 ເຫຼັ້ມ</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span class="text-slate-700">🤖 AI &amp; 🌿 ສວນ ໃນຄັງ Idea</span>
+                    <span id="stat-ai-garden" class="text-emerald-800">1 AI • 1 ສວນ</span>
+                  </div>
+                  <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden flex">
+                    <div id="bar-ai-fill" class="bg-blue-600 h-full transition-all duration-500" style="width: 50%"></div>
+                    <div id="bar-garden-fill" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%"></div>
+                  </div>
+                  <p class="text-[11px] text-slate-500">ສີຟ້າ = ໂປຣເຈັກ AI • ສີຂຽວ = ສວນ &amp; ຊີວິດ</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">⚡ ຈົດໂນດ Idea ດ່ວນ (Quick Idea Capture)</h3>
+                <button onclick="switchPage('ideas')" class="text-xs font-bold text-blue-800 hover:underline">ເບິ່ງທັງໝົດ ➔</button>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <select id="dash-idea-cat" class="text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 bg-slate-50 focus:outline-none focus:border-blue-800">
+                  <option value="AI">🤖 ພັດທະນາ AI</option>
+                  <option value="ການສອນ">🎓 ການສອນ</option>
+                  <option value="ຫ້ອງການ">🗂️ ວຽກຫ້ອງການ</option>
+                  <option value="ສວນ &amp; ຊີວິດ">🌿 ສວນ &amp; ຊີວິດ</option>
+                </select>
+                <input type="text" id="dash-idea-input" onkeydown="if(event.key==='Enter') quickAddIdeaFromDash()" placeholder="ພິມໄອເດຍທີ່ຄິດອອກຕອນນີ້..." class="flex-1 text-sm border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-800">
+                <button onclick="quickAddIdeaFromDash()" class="bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow transition">
+                  + ບັນທຶກ Idea
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div onclick="switchPage('weekly')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center justify-between">
+                <div>
+                  <h4 class="font-bold text-slate-900">🗓️ ຕາຕະລາງປະຈຳອາທິດ</h4>
+                  <p class="text-xs text-slate-500 mt-1">ຈັດການເວລາສອນ, ເວລາຍືດຫຍຸ່ນ ແລະ ວັນພັກ 7 ວັນ</p>
+                </div>
+                <span class="text-blue-900 font-bold text-lg">➔</span>
+              </div>
+
+              <div onclick="switchPage('reports')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition cursor-pointer flex items-center justify-between">
+                <div>
+                  <h4 class="font-bold text-slate-900">📌 ຕິດຕາມການສົ່ງລາຍງານ &amp; ປະຊຸມ</h4>
+                  <p class="text-xs text-slate-500 mt-1">ກວດສອບກຳນົດສົ່ງລາຍງານ ແລະ ບັນທຶກຕາຕະລາງປະຊຸມ</p>
+                </div>
+                <span class="text-blue-900 font-bold text-lg">➔</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               PAGE 2: WEEKLY SCHEDULE (7 DAYS EDITABLE + CALENDAR MONTH/YEAR)
+          ========================================================= -->
+          <section id="page-weekly" class="page-section hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+              <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                <div>
+                  <h2 class="text-xl font-bold text-slate-900">🗓️ ຕາຕະລາງປະຈຳອາທິດ &amp; ປະຕິທິນ</h2>
+                  <p class="text-xs text-slate-500 mt-1">ຈັດການຕາຕະລາງ 7 ວັນ ຫຼື ສະຫຼັບເບິ່ງປະຕິທິນແບບ <strong>ເດືອນ (Month)</strong> ແລະ <strong>ປີ (Year)</strong> ໄດ້ທັນທີ</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">
+                    🖨️ ພິມຕາຕະລາງ
+                  </button>
+                  <button id="btn-reset-weekly" onclick="resetWeeklyDefault()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                    ↺ ຄືນຄ່າເລີ່ມຕົ້ນ
+                  </button>
+                  <button id="btn-add-weekly" onclick="addWeeklyRow()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition">
+                    + ເພີ່ມຊ່ວງເວລາໃໝ່
+                  </button>
+                </div>
+              </div>
+
+              <!-- View Switcher Tabs: Week / Month / Year -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-200">
+                <div class="inline-flex bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+                  <button onclick="switchScheduleCalendarView('week')" id="cal-tab-week" class="px-4 py-2 rounded-xl bg-blue-900 text-white shadow-sm transition">📋 ຕາຕະລາງອາທິດ</button>
+                  <button onclick="switchScheduleCalendarView('month')" id="cal-tab-month" class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">📅 ປະຕິທິນເດືອນ</button>
+                  <button onclick="switchScheduleCalendarView('year')" id="cal-tab-year" class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">🗓️ ປະຕິທິນປີ</button>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500">💡 ກົດໃສ່ວັນທີໃນປະຕິທິນເພື່ອເປີດບັນທຶກລາຍວັນຂອງມື້ນັ້ນ</span>
+              </div>
+
+              <!-- VIEW 1: WEEKLY TABLE -->
+              <div id="schedule-view-week" class="overflow-x-auto border border-slate-200 rounded-2xl">
+                <table class="w-full min-w-[920px] text-xs sm:text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-slate-900 text-white text-left">
+                      <th class="p-3.5 border-r border-slate-700 w-36">ຊ່ວງເວລາ</th>
+                      <th class="p-3.5 border-r border-slate-700">ວັນຈັນ</th>
+                      <th class="p-3.5 border-r border-slate-700">ວັນອັງຄານ</th>
+                      <th class="p-3.5 border-r border-slate-700">ວັນພຸດ</th>
+                      <th class="p-3.5 border-r border-slate-700">ວັນພະຫັດ</th>
+                      <th class="p-3.5 border-r border-slate-700">ວັນສຸກ</th>
+                      <th class="p-3.5 border-r border-slate-700 bg-blue-950">ວັນເສົາ</th>
+                      <th class="p-3.5 border-r border-slate-700 bg-blue-950">ວັນອາທິດ</th>
+                      <th class="p-3 text-center w-14 bg-slate-800">ຈັດການ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="weekly-schedule-tbody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+
+              <!-- VIEW 2: MONTHLY CALENDAR -->
+              <div id="schedule-view-month" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                  <div class="flex items-center gap-2">
+                    <button onclick="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold transition">◀ ເດືອນກ່ອນ</button>
+                    <button onclick="jumpCalendarToCurrent()" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-900 hover:bg-blue-100 text-xs font-bold transition">ເດືອນປັດຈຸບັນ</button>
+                    <button onclick="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold transition">ເດືອນໜ້າ ▶</button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select id="cal-month-select" onchange="setCalendarMonthYear()" class="text-xs sm:text-sm font-bold border border-slate-300 rounded-xl px-3 py-1.5 bg-white focus:outline-none focus:border-blue-800">
+                      <option value="0">ມັງກອນ (January)</option>
+                      <option value="1">ກຸມພາ (February)</option>
+                      <option value="2">ມີນາ (March)</option>
+                      <option value="3">ເມສາ (April)</option>
+                      <option value="4">ພຶດສະພາ (May)</option>
+                      <option value="5">ມິຖຸນາ (June)</option>
+                      <option value="6">ກໍລະກົດ (July)</option>
+                      <option value="7">ສິງຫາ (August)</option>
+                      <option value="8">ກັນຍາ (September)</option>
+                      <option value="9">ຕຸລາ (October)</option>
+                      <option value="10">ພະຈິກ (November)</option>
+                      <option value="11">ທັນວາ (December)</option>
+                    </select>
+                    <select id="cal-year-select" onchange="setCalendarMonthYear()" class="text-xs sm:text-sm font-bold border border-slate-300 rounded-xl px-3 py-1.5 bg-white focus:outline-none focus:border-blue-800">
+                      <option value="2026">2026</option>
+                      <option value="2027" selected>2027</option>
+                      <option value="2028">2028</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-600 px-1">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> ວັນສົ່ງລາຍງານ / ເຫດການສຳຄັນ</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> ມີບັນທຶກລາຍວັນແລ້ວ</span>
+                </div>
+
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                  <div class="grid grid-cols-7 bg-slate-900 text-white text-center text-xs font-bold py-2.5">
+                    <div>ອາທິດ</div>
+                    <div>ຈັນ</div>
+                    <div>ອັງຄານ</div>
+                    <div>ພຸດ</div>
+                    <div>ພະຫັດ</div>
+                    <div>ສຸກ</div>
+                    <div class="text-blue-300">ເສົາ</div>
+                  </div>
+                  <div id="monthly-calendar-grid" class="grid grid-cols-7 bg-slate-200 gap-px"></div>
+                </div>
+              </div>
+
+              <!-- VIEW 3: YEARLY CALENDAR -->
+              <div id="schedule-view-year" class="hidden space-y-4">
+                <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                  <div class="flex items-center gap-2">
+                    <button onclick="changeCalendarYear(-1)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold transition">◀ ປີກ່ອນ</button>
+                    <span id="yearly-calendar-heading" class="text-base sm:text-lg font-extrabold text-slate-900 px-2">ປະຕິທິນປະຈຳປີ 2027</span>
+                    <button onclick="changeCalendarYear(1)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold transition">ປີໜ້າ ▶</button>
+                  </div>
+                  <span class="text-xs font-bold text-blue-900 bg-blue-50 px-3 py-1 rounded-full">ກົດໃສ່ເດືອນເພື່ອເບິ່ງລາຍລະອຽດ</span>
+                </div>
+                <div id="yearly-calendar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               PAGE 3: DAILY TRACKER & WEEKLY REVIEW
+          ========================================================= -->
+          <section id="page-daily" class="page-section hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+              <!-- Header + Quick Date Navigation -->
+              <div class="flex flex-col md:flex-row justify-between md:items-center gap-3">
+                <div>
+                  <h2 class="text-xl font-bold text-slate-900">✅ ບັນທຶກການຕິດຕາມລາຍວັນ (Daily Tracker)</h2>
+                  <p id="daily-formatted-date" class="text-xs sm:text-sm font-bold text-blue-900 mt-1">📅 ມື້ນີ້</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="shiftDailyDate(-1)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl transition">◀ ມື້ກ່ອນ</button>
+                  <button onclick="setTodayDaily()" class="bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold px-3 py-2 rounded-xl transition">ມື້ນີ້</button>
+                  <button onclick="shiftDailyDate(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl transition">ມື້ໜ້າ ▶</button>
+                  <input type="date" id="daily-date-picker" onchange="loadDailyLog()" class="text-xs sm:text-sm font-bold border border-slate-300 rounded-xl px-3 py-1.5 bg-slate-50 focus:outline-none focus:border-blue-800">
+                </div>
+              </div>
+
+              <!-- Daily Progress Bar -->
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex justify-between items-center text-xs font-extrabold">
+                  <span id="daily-progress-label" class="text-slate-700">ສຳເລັດແລ້ວ 0 / 4 ລາຍການ</span>
+                  <span id="daily-progress-pct" class="text-blue-900 bg-blue-100 px-2.5 py-0.5 rounded-full">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                  <div id="daily-progress-bar" class="bg-blue-900 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Daily Templates Quick Apply -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span class="text-xs font-bold text-slate-500">⚡ ແມ່ແບບໜ້າວຽກ:</span>
+                <button onclick="applyDailyTemplate('teach')" class="text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-950 border border-blue-200 px-3 py-1.5 rounded-xl transition">🎓 ມື້ສອນ (ຈັນ–ພະຫັດ)</button>
+                <button onclick="applyDailyTemplate('ai')" class="text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-200 px-3 py-1.5 rounded-xl transition">🤖 ມື້ເຄຼຍວຽກ &amp; AI (ວັນສຸກ)</button>
+                <button onclick="applyDailyTemplate('garden')" class="text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border border-emerald-200 px-3 py-1.5 rounded-xl transition">🌿 ມື້ພັກ &amp; ອອກສວນ (ເສົາ–ອາທິດ)</button>
+              </div>
+
+              <!-- Task Checklist -->
+              <div id="daily-tasks-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+              <!-- Add Custom Task with Priority + Carry Over -->
+              <div class="flex flex-col sm:flex-row gap-2">
+                <select id="new-daily-task-priority" class="text-xs sm:text-sm font-bold border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:outline-none focus:border-blue-800">
+                  <option value="urgent">🔴 ສຳຄັນດ່ວນ</option>
+                  <option value="normal" selected>🟡 ປົກກະຕິ</option>
+                </select>
+                <input type="text" id="new-daily-task-input" onkeydown="if(event.key==='Enter') addCustomDailyTask()" placeholder="+ ເພີ່ມລາຍການສິ່ງທີ່ຕ້ອງເຮັດສຳລັບມື້ນີ້..." class="flex-1 text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-blue-800">
+                <button onclick="addCustomDailyTask()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition">ເພີ່ມລາຍການ</button>
+                <button onclick="carryOverUnfinishedTasks()" title="ຍ້າຍວຽກທີ່ຍັງບໍ່ສຳເລັດໄປມື້ໜ້າ" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap">⏭️ ຍ້າຍວຽກຄ້າງໄປມື້ໜ້າ</button>
+              </div>
+
+              <!-- Mood & Energy Check-in + Daily Note -->
+              <div class="space-y-2.5 pt-2 border-t border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-xs font-bold text-slate-700">⚡ ສະພາບພະລັງງານ / ໂຟກັສຂອງມື້ນີ້:</label>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button id="mood-btn-high" onclick="setDailyMood('high')" class="mood-btn text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 transition">⚡ ພະລັງງານເຕັມ</button>
+                    <button id="mood-btn-normal" onclick="setDailyMood('normal')" class="mood-btn text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 transition">🙂 ປົກກະຕິ</button>
+                    <button id="mood-btn-rest" onclick="setDailyMood('rest')" class="mood-btn text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 transition">🌿 ຕ້ອງການພັກຜ່ອນ</button>
+                  </div>
+                </div>
+                <label class="block text-xs font-bold text-slate-700">📝 ບັນທຶກປະຈຳວັນ / ຜົນງານທີ່ເຮັດໄດ້ມື້ນີ້:</label>
+                <textarea id="daily-note-input" rows="3" onchange="saveDailyLog()" onblur="saveDailyLog()" placeholder="ມື້ນີ້ສອນເປັນແນວໃດ? ໄດ້ພັດທະນາ AI ຫຼື ອອກສວນຫຍັງແນ່?" class="w-full text-sm border border-slate-300 rounded-2xl p-3.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800"></textarea>
+              </div>
+
+              <!-- Recent Logs Quick Jump -->
+              <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">🕒 ປະຫວັດການບັນທຶກຍ້ອນຫຼັງ (ກົດເພື່ອເປີດເບິ່ງ)</h3>
+                  <span id="recent-logs-count" class="text-[11px] font-bold text-slate-500">0 ລາຍການ</span>
+                </div>
+                <div id="recent-daily-logs-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+              </div>
+            </div>
+
+            <!-- Weekly Review Card -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                <div>
+                  <h2 class="text-lg font-bold text-slate-900">🔄 ທົບທວນປະຈຳອາທິດ (Weekly Review)</h2>
+                  <p class="text-xs text-slate-500">ສະຫຼຸບຜົນງານທ້າຍອາທິດ ເພື່ອປັບປຸງໃນອາທິດຕໍ່ໄປ</p>
+                </div>
+                <select id="review-week-select" onchange="loadWeeklyReview()" class="text-xs sm:text-sm font-bold border border-slate-300 rounded-xl px-3.5 py-2 bg-slate-50 focus:outline-none focus:border-blue-800">
+                  <option value="2027-W01">ອາທິດທີ 1 • ມັງກອນ 2027</option>
+                  <option value="2027-W02">ອາທິດທີ 2 • ມັງກອນ 2027</option>
+                  <option value="2027-W03">ອາທິດທີ 3 • ມັງກອນ 2027</option>
+                  <option value="2027-W04">ອາທິດທີ 4 • ມັງກອນ 2027</option>
+                  <option value="2027-W05">ອາທິດທີ 5 • ກຸມພາ 2027</option>
+                  <option value="2027-W06">ອາທິດທີ 6 • ກຸມພາ 2027</option>
+                  <option value="2027-W07">ອາທິດທີ 7 • ກຸມພາ 2027</option>
+                  <option value="2027-W08">ອາທິດທີ 8 • ກຸມພາ 2027</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-emerald-800 mb-1">🏆 ສິ່ງທີ່ເຮັດໄດ້ດີໃນອາທິດນີ້:</label>
+                  <textarea id="rev-wins" rows="3" onchange="saveWeeklyReview()" onblur="saveWeeklyReview()" placeholder="ຜົນສຳເລັດທີ່ພູມໃຈ..." class="w-full text-xs sm:text-sm border border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-amber-800 mb-1">🔧 ສິ່ງທີ່ຄວນປັບປຸງ:</label>
+                  <textarea id="rev-improve" rows="3" onchange="saveWeeklyReview()" onblur="saveWeeklyReview()" placeholder="ອຸປະສັກ ຫຼື ຈຸດທີ່ຕ້ອງແກ້ໄຂ..." class="w-full text-xs sm:text-sm border border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-blue-900 mb-1">🎯 ເປົ້າໝາຍສຳຄັນອາທິດໜ້າ:</label>
+                  <textarea id="rev-next" rows="3" onchange="saveWeeklyReview()" onblur="saveWeeklyReview()" placeholder="3 ສິ່ງຫຼັກທີ່ຕ້ອງເຮັດໃຫ້ສຳເລັດ..." class="w-full text-xs sm:text-sm border border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800"></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               PAGE 4: IDEA VAULT
+          ========================================================= -->
+          <section id="page-ideas" class="page-section hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">💡 ຄັງຈົດໂນດ Idea (Idea Vault)</h2>
+                <p class="text-xs text-slate-500 mt-1">ບັນທຶກໄອເດຍໃໝ່ໆ ແຍກຕາມໝວດໝູ່ (ຄລິກໃສ່ຂໍ້ຄວາມໃນກາດເພື່ອແກ້ໄຂໄດ້ທັນທີ)</p>
+              </div>
+
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <select id="idea-category" class="text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                    <option value="AI">🤖 ພັດທະນາ AI</option>
+                    <option value="ການສອນ">🎓 ການສອນ</option>
+                    <option value="ຫ້ອງການ">🗂️ ວຽກຫ້ອງການ</option>
+                    <option value="ສວນ &amp; ຊີວິດ">🌿 ສວນ &amp; ຊີວິດ</option>
+                  </select>
+                  <input type="text" id="idea-title" placeholder="ຫົວຂໍ້ Idea..." class="sm:col-span-2 text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <textarea id="idea-detail" rows="2" placeholder="ລາຍລະອຽດ ຫຼື ແນວທາງການລົງມືເຮັດ..." class="flex-1 text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800"></textarea>
+                  <button onclick="addIdea()" class="bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2 rounded-xl shadow transition self-stretch sm:self-end">
+                    + ບັນທຶກ Idea
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button onclick="filterIdeas('ALL')" class="idea-filter-btn bg-slate-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition">ທັງໝົດ</button>
+                <button onclick="filterIdeas('AI')" class="idea-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3.5 py-1.5 rounded-full transition">🤖 ພັດທະນາ AI</button>
+                <button onclick="filterIdeas('ການສອນ')" class="idea-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3.5 py-1.5 rounded-full transition">🎓 ການສອນ</button>
+                <button onclick="filterIdeas('ຫ້ອງການ')" class="idea-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3.5 py-1.5 rounded-full transition">🗂️ ວຽກຫ້ອງການ</button>
+                <button onclick="filterIdeas('ສວນ &amp; ຊີວິດ')" class="idea-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3.5 py-1.5 rounded-full transition">🌿 ສວນ &amp; ຊີວິດ</button>
+              </div>
+
+              <div id="ideas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               PAGE 5: READING JOURNAL (BOOKS TRACKER)
+          ========================================================= -->
+          <section id="page-books" class="page-section hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">📚 ບັນທຶກການອ່ານປຶ້ມ (Reading Journal)</h2>
+                <p class="text-xs text-slate-500 mt-1">ຕິດຕາມຄວາມຄືບໜ້າການອ່ານປຶ້ມ ແລະ ຈົດບັນທຶກຂໍ້ຄິດສຳຄັນ (Key Takeaways)</p>
+              </div>
+
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input type="text" id="book-title" placeholder="ຊື່ປຶ້ມ..." class="text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                  <input type="text" id="book-author" placeholder="ຊື່ຜູ້ຂຽນ..." class="text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                  <div class="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3.5 py-2">
+                    <span class="text-xs font-bold text-slate-600">ອ່ານແລ້ວ:</span>
+                    <input type="number" id="book-progress" min="0" max="100" value="10" class="w-16 text-sm font-bold text-blue-900 focus:outline-none">
+                    <span class="text-xs font-bold text-slate-600">%</span>
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <textarea id="book-notes" rows="2" placeholder="ຂໍ້ຄິດສຳຄັນ / ສະຫຼຸບບົດຮຽນທີ່ໄດ້ຈາກປຶ້ມເຫຼັ້ມນີ້..." class="flex-1 text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800"></textarea>
+                  <button onclick="addBook()" class="bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2 rounded-xl shadow transition self-stretch sm:self-end">
+                    + ເພີ່ມປຶ້ມ
+                  </button>
+                </div>
+              </div>
+
+              <div id="books-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               PAGE 6: REPORTS & MEETINGS
+          ========================================================= -->
+          <section id="page-reports" class="page-section hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-4">
+                <div>
+                  <h2 class="text-xl font-bold text-slate-900">📌 ຕິດຕາມການສົ່ງລາຍງານ</h2>
+                  <p class="text-xs text-slate-500 mt-1">ຈັດການລາຍການສົ່ງລາຍງານ (ໝາຍຕິກເມື່ອສຳເລັດ, ຄລິກແກ້ໄຂຂໍ້ຄວາມ ແລະ ເພີ່ມລາຍການໃໝ່ໄດ້)</p>
+                </div>
+                <span id="reports-summary-badge" class="text-xs font-bold bg-blue-950 text-white px-3.5 py-1.5 rounded-full self-start sm:self-auto">ສຳເລັດ 0 / 8</span>
+              </div>
+
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input type="text" id="new-report-date" placeholder="ວັນທີ / ກຳນົດສົ່ງ (ເຊັ່ນ: 20 ມ.ກ. 2027)" class="text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                <input type="text" id="new-report-category" placeholder="ໝວດ (ເຊັ່ນ: ວັນສົ່ງລາຍງານ)" class="text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                <input type="text" id="new-report-title" placeholder="ຫົວຂໍ້ / ລາຍລະອຽດລາຍງານ..." class="text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                <button onclick="addReportItem()" class="bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold px-4 py-2 rounded-xl shadow transition">
+                  + ເພີ່ມລາຍການລາຍງານ
+                </button>
+              </div>
+
+              <div id="reports-list" class="space-y-3"></div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-4">
+                <div>
+                  <h2 class="text-xl font-bold text-slate-900">🤝 ຕາຕະລາງປະຊຸມ</h2>
+                  <p class="text-xs text-slate-500 mt-1">ບັນທຶກ ແລະ ຂຽນເນື້ອຫາຕາຕະລາງປະຊຸມ, ຫົວຂໍ້ປະຊຸມ ແລະ ບັນທຶກການປະຊຸມໄດ້ໂດຍກົງ</p>
+                </div>
+                <span id="meetings-count-badge" class="text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 px-3.5 py-1.5 rounded-full self-start sm:self-auto">1 ລາຍການປະຊຸມ</span>
+              </div>
+
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input type="text" id="new-meeting-datetime" placeholder="ວັນທີ ແລະ ເວລາ (ເຊັ່ນ: 22 ມ.ກ. 2027 • 09:00)" class="text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                  <input type="text" id="new-meeting-title" placeholder="ຫົວຂໍ້ປະຊຸມ / ພາກສ່ວນ..." class="text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                  <input type="text" id="new-meeting-location" placeholder="ສະຖານທີ່ / ລິ້ງປະຊຸມ..." class="text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800">
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <textarea id="new-meeting-notes" rows="2" placeholder="ຂຽນເນື້ອຫາການປະຊຸມ / ວາລະ / ສິ່ງທີ່ຕ້ອງຕິດຕາມ..." class="flex-1 text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white focus:outline-none focus:border-blue-800"></textarea>
+                  <button onclick="addMeeting()" class="bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2 rounded-xl shadow transition self-stretch sm:self-end whitespace-nowrap">
+                    + ເພີ່ມຕາຕະລາງປະຊຸມ
+                  </button>
+                </div>
+              </div>
+
+              <div id="meetings-list" class="space-y-3"></div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-6 mt-10 mb-16 md:mb-0">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+        <div>© 2027 <strong>Planing</strong> • ຊີວິດທີ່ດີຕ້ອງມີການວາງແຜນ</div>
+        <div>Minimalist Navy Blue Workspace • ມັງກອນ – ສິງຫາ 2027</div>
+      </div>
+    </footer>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 md:hidden bg-slate-900 text-white border-t border-slate-800 px-2 py-1.5 shadow-2xl">
+      <div class="grid grid-cols-5 gap-1 text-center">
+        <button onclick="switchPage('dashboard')" id="mnav-dashboard" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold text-blue-300 bg-slate-800">
+          <span class="text-sm">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="switchPage('weekly')" id="mnav-weekly" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold text-slate-400">
+          <span class="text-sm">🗓️</span>
+          <span>ຕາຕະລາງ</span>
+        </button>
+        <button onclick="switchPage('daily')" id="mnav-daily" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold text-slate-400">
+          <span class="text-sm">✅</span>
+          <span>ລາຍວັນ</span>
+        </button>
+        <button onclick="switchPage('ideas')" id="mnav-ideas" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold text-slate-400">
+          <span class="text-sm">💡</span>
+          <span>Idea</span>
+        </button>
+        <button onclick="switchPage('reports')" id="mnav-reports" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold text-slate-400">
+          <span class="text-sm">📌</span>
+          <span>ລາຍງານ</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- CLOUD CONFIG MODAL -->
+  <div id="cloud-config-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-extrabold text-slate-900">☁️ ຕັ້ງຄ່າ Cloud Sync ສ່ວນຕົວ</h3>
+        <button onclick="document.getElementById('cloud-config-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        ວາງຂໍ້ມູນ JSON ຂອງ <strong>firebaseConfig</strong> ຈາກໂປຣເຈັກ Firebase ຂອງທ່ານ ເພື່ອໃຫ້ຂໍ້ມູນ Sync ຂ້າມຄອມ ແລະ ໂທລະສັບແບບ Real-time ເມື່ອອັບໂຫຼດຂຶ້ນ GitHub Pages / Netlify.
+      </p>
+      <textarea id="custom-firebase-config-input" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full text-xs font-mono border border-slate-300 rounded-xl p-3 bg-slate-50 focus:outline-none focus:border-blue-800"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="clearCustomCloudConfig()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">ລ້າງຄ່າ</button>
+        <button onclick="saveCustomCloudConfig()" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-900 hover:bg-blue-800 text-white shadow transition">ບັນທຶກ &amp; ເຊື່ອມຕໍ່ Cloud</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION JAVASCRIPT & CLOUD SYNC ENGINE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const defaultMilestones = [
+      { id: 'm1', date: '02 ມັງກອນ 2027', category: 'ການສອນ / ສອບເສັງ', title: 'ຕິດຕາມຄວາມພ້ອມສອບເສັງ', done: false },
+      { id: 'm2', date: '13 ກຸມພາ 2027', category: 'ວຽກຫ້ອງການ', title: 'ລາຍງານບໍລິຈາກເລືອດ', done: false },
+      { id: 'm3', date: '13 ມີນາ 2027', category: 'ວັນສົ່ງລາຍງານ', title: 'ວັນສົ່ງລາຍງານ ປະຈຳເດືອນ ມີນາ', done: false },
+      { id: 'm4', date: '17 ເມສາ 2027', category: 'ການສອນ / ສອບເສັງ', title: 'ກຽມຫົວບົດສອບພາກ 2', done: false },
+      { id: 'm5', date: '15 ພຶດສະພາ 2027', category: 'ການສອນ / ສອບເສັງ', title: 'ລາຍງານຜົນສອບເສັງ', done: false },
+      { id: 'm6', date: '05 ມິຖຸນາ 2027', category: 'ວັນສົ່ງລາຍງານ', title: 'ວັນສົ່ງລາຍງານ ປະຈຳເດືອນ ມິຖຸນາ', done: false },
+      { id: 'm7', date: '03 ກໍລະກົດ 2027', category: 'ວັນສົ່ງລາຍງານ', title: 'ວັນສົ່ງລາຍງານ ປະຈຳເດືອນ ກໍລະກົດ', done: false },
+      { id: 'm8', date: '07 ສິງຫາ 2027', category: 'ວັນສົ່ງລາຍງານ', title: 'ວັນສົ່ງລາຍງານ ປະຈຳເດືອນ ສິງຫາ', done: false }
+    ];
+
+    const defaultIdeas = [
+      { id: 'id_1', category: 'AI', title: 'ສ້າງຜູ້ຊ່ວຍ AI ກວດບົດຝຶກຫັດນັກສຶກສາ', detail: 'ໃຊ້ Prompt ຊ່ວຍວິເຄາະຄຳຕອບ ແລະ ສະຫຼຸບຈຸດອ່ອນຂອງນັກສຶກສາແຕ່ລະຄົນ.', status: 'ກຳລັງວາງແຜນ', date: 'ມ.ກ. 2027' },
+      { id: 'id_2', category: 'ສວນ & ຊີວິດ', title: 'ລະບົບຫົດນ້ຳອັດຕະໂນມັດໃນສວນ', detail: 'ຕິດຕັ້ງທໍ່ນ້ຳຢອດສຳລັບແປງຜັກ ເພື່ອປະຢັດເວລາໃນມື້ເຮັດວຽກ.', status: 'ໄອເດຍໃໝ່', date: 'ມ.ກ. 2027' }
+    ];
+
+    const defaultBooks = [
+      { id: 'bk_1', title: 'Atomic Habits (ເພາະຊີວິດດີໄດ້ກວ່າທີ່ເປັນ)', author: 'James Clear', progress: 45, notes: 'ການປ່ຽນແປງນິໄສເທື່ອລະ 1% ທຸກມື້ ຈະສ້າງຜົນລັບທີ່ຍິ່ງໃຫຍ່ໃນໄລຍະຍາວ.' }
+    ];
+
+    const defaultMeetings = [
+      {
+        id: 'mt_1',
+        datetime: 'ວັນສຸກ • 09:00 – 10:30',
+        title: 'ປະຊຸມສະຫຼຸບວຽກຫ້ອງການ ແລະ ກະກຽມບົດລາຍງານ',
+        location: 'ຫ້ອງປະຊຸມຫຼັກ',
+        notes: 'ກວດສອບຄວາມຄືບໜ້າວຽກປະຈຳອາທິດ ແລະ ກະກຽມເອກະສານສົ່ງວັນເສົາ.'
+      }
+    ];
+
+    function createEmptyWeeklyRow(timeLabel = '', idSuffix = '') {
+      return {
+        id: idSuffix ? `ws_${idSuffix}` : `ws_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        time: timeLabel,
+        mon: { title: '', sub: '', type: 'flex' },
+        tue: { title: '', sub: '', type: 'flex' },
+        wed: { title: '', sub: '', type: 'flex' },
+        thu: { title: '', sub: '', type: 'flex' },
+        fri: { title: '', sub: '', type: 'flex' },
+        sat: { title: '', sub: '', type: 'flex' },
+        sun: { title: '', sub: '', type: 'flex' }
+      };
+    }
+
+    const defaultWeeklyScheduleRows = [
+      createEmptyWeeklyRow('', '1'),
+      createEmptyWeeklyRow('', '2'),
+      createEmptyWeeklyRow('', '3')
+    ];
+
+    function getDefaultState() {
+      return {
+        milestones: JSON.parse(JSON.stringify(defaultMilestones)),
+        dailyLogs: {},
+        weeklyReviews: {},
+        ideas: JSON.parse(JSON.stringify(defaultIdeas)),
+        books: JSON.parse(JSON.stringify(defaultBooks)),
+        meetings: JSON.parse(JSON.stringify(defaultMeetings)),
+        weeklyScheduleRows: JSON.parse(JSON.stringify(defaultWeeklyScheduleRows)),
+        quickMemo: ''
+      };
+    }
+
+    let state = getDefaultState();
+    let currentAccount = null;
+    let authMode = 'login';
+    let currentIdeaFilter = 'ALL';
+    let db = null;
+    let firebaseUser = null;
+    let unsubscribeSnapshot = null;
+    let deferredPrompt = null;
+    let pendingModalAction = null;
+    let toastTimeout = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'planing-2027-default';
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      const iconEl = document.getElementById('toast-icon');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !iconEl || !msgEl) return;
+
+      iconEl.innerText = icon;
+      msgEl.innerText = msg;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2600);
+    }
+
+    window.openModal = function(title, desc, onConfirm) {
+      pendingModalAction = onConfirm;
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-desc').innerText = desc;
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.onclick = () => {
+        const fn = pendingModalAction;
+        closeModal();
+        if (typeof fn === 'function') fn();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    };
+
+    window.closeModal = function() {
+      pendingModalAction = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    };
+
+    window.saveQuickMemo = function(val) {
+      state.quickMemo = val;
+      saveState(true);
+    };
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    window.triggerInstallApp = async function() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        document.getElementById('install-modal').classList.remove('hidden');
+      }
+    };
+
+    function getEffectiveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+      }
+      const savedCustom = localStorage.getItem('planing2027_custom_firebase_config');
+      if (savedCustom) {
+        try {
+          return JSON.parse(savedCustom);
+        } catch (e) {
+          return null;
+        }
+      }
+      return null;
+    }
+
+    window.openCloudConfigModal = function() {
+      const inp = document.getElementById('custom-firebase-config-input');
+      if (inp) inp.value = localStorage.getItem('planing2027_custom_firebase_config') || '';
+      document.getElementById('cloud-config-modal').classList.remove('hidden');
+    };
+
+    window.saveCustomCloudConfig = async function() {
+      const inp = document.getElementById('custom-firebase-config-input');
+      const raw = inp ? inp.value.trim() : '';
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('ກະລຸນາໃສ່ firebaseConfig ທີ່ມີ apiKey ແລະ projectId', '⚠️');
+          return;
+        }
+        localStorage.setItem('planing2027_custom_firebase_config', JSON.stringify(parsed, null, 2));
+        document.getElementById('cloud-config-modal').classList.add('hidden');
+        await initCloudBackend();
+        if (currentAccount && db && firebaseUser) {
+          attachCloudListener();
+          await saveState(false);
+        }
+      } catch (err) {
+        showToast('ຮູບແບບ JSON ບໍ່ຖືກຕ້ອງ', '❌');
+      }
+    };
+
+    window.clearCustomCloudConfig = function() {
+      localStorage.removeItem('planing2027_custom_firebase_config');
+      const inp = document.getElementById('custom-firebase-config-input');
+      if (inp) inp.value = '';
+      updateSyncStatus('ບັນທຶກໃນເຄື່ອງ');
+      showToast('ລ້າງຄ່າ Cloud Config ແລ້ວ', '🗑️');
+    };
+
+    async function initCloudBackend() {
+      try {
+        const firebaseConfig = getEffectiveFirebaseConfig();
+        if (firebaseConfig) {
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, (u) => {
+            firebaseUser = u;
+            if (currentAccount && firebaseUser) {
+              attachCloudListener();
+            }
+          });
+          updateSyncStatus('Cloud Sync ເຊື່ອມຕໍ່ແລ້ວ');
+        }
+      } catch (err) {
+        console.warn('Running in offline-ready local mode:', err);
+      }
+    }
+
+    function normalizeAccountKey(email) {
+      return email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+    }
+
+    window.switchAuthTab = function(mode) {
+      authMode = mode;
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+      const nameWrap = document.getElementById('register-name-wrap');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'login') {
+        tabLogin.className = 'py-2 rounded-xl bg-white text-blue-950 shadow-sm transition';
+        tabReg.className = 'py-2 rounded-xl text-slate-500 hover:text-slate-800 transition';
+        nameWrap.classList.add('hidden');
+        submitBtn.innerText = 'ເຂົ້າສູ່ລະບົບ';
+      } else {
+        tabReg.className = 'py-2 rounded-xl bg-white text-blue-950 shadow-sm transition';
+        tabLogin.className = 'py-2 rounded-xl text-slate-500 hover:text-slate-800 transition';
+        nameWrap.classList.remove('hidden');
+        submitBtn.innerText = 'ສ້າງບັນຊີ ແລະ ເຂົ້າໃຊ້ງານ';
+      }
+    };
+
+    window.handleEmailAuth = function(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+
+      if (!email || !password) return;
+
+      const usersDB = JSON.parse(localStorage.getItem('planing2027_users') || '{}');
+      const key = normalizeAccountKey(email);
+
+      if (authMode === 'register') {
+        if (usersDB[key]) {
+          showToast('ອີເມວນີ້ມີບັນຊີແລ້ວ ກະລຸນາເຂົ້າສູ່ລະບົບ', '⚠️');
+          switchAuthTab('login');
+          return;
+        }
+        usersDB[key] = {
+          email: email,
+          name: name || email.split('@')[0],
+          password: password
+        };
+        localStorage.setItem('planing2027_users', JSON.stringify(usersDB));
+        completeLogin({ email: email, name: usersDB[key].name });
+        showToast('ສ້າງບັນຊີສຳເລັດແລ້ວ!', '🎉');
+      } else {
+        if (usersDB[key]) {
+          if (usersDB[key].password !== password) {
+            showToast('ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ', '❌');
+            return;
+          }
+          completeLogin({ email: email, name: usersDB[key].name });
+          showToast('ເຂົ້າສູ່ລະບົບສຳເລັດ!', '✅');
+        } else {
+          usersDB[key] = {
+            email: email,
+            name: email.split('@')[0],
+            password: password
+          };
+          localStorage.setItem('planing2027_users', JSON.stringify(usersDB));
+          completeLogin({ email: email, name: usersDB[key].name });
+          showToast('ເຂົ້າສູ່ລະບົບ ແລະ ສ້າງພື້ນທີ່ສ່ວນຕົວແລ້ວ!', '✅');
+        }
+      }
+    };
+
+    window.handleGoogleLogin = function() {
+      const emailInput = document.getElementById('auth-email').value.trim();
+      const gmail = emailInput && emailInput.includes('@') ? emailInput : 'user.gmail@gmail.com';
+      completeLogin({
+        email: gmail,
+        name: gmail.split('@')[0]
+      });
+      showToast(`ເຊື່ອມຕໍ່ບັນຊີ Google (${gmail}) ສຳເລັດ!`, '✅');
+    };
+
+    window.handleQuickGuestLogin = function() {
+      completeLogin({ email: 'personal@planing2027.app', name: 'Personal User' }, true);
+      showToast('ເຂົ້າໃຊ້ງານທັນທີ!', '⚡');
+    };
+
+    function completeLogin(accountObj, isAutoGuest = false) {
+      currentAccount = accountObj;
+      if (!isAutoGuest) {
+        localStorage.setItem('planing2027_active_session', JSON.stringify(accountObj));
+      }
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-workspace').classList.remove('hidden');
+
+      const isGuest = accountObj.email === 'personal@planing2027.app';
+      document.getElementById('user-display-email').innerText = isGuest ? 'Personal' : accountObj.email;
+      const drawerEmail = document.getElementById('drawer-user-email');
+      if (drawerEmail) drawerEmail.innerText = isGuest ? 'ໂໝດທົ່ວໄປ (Personal)' : `${accountObj.name || ''} (${accountObj.email})`;
+
+      const headerBtn = document.getElementById('auth-header-btn');
+      const headerLogoutBtn = document.getElementById('auth-header-logout-btn');
+      const drawerBtn = document.getElementById('drawer-auth-btn');
+      const drawerLogoutBtn = document.getElementById('drawer-logout-btn');
+
+      if (isGuest) {
+        if (headerBtn) {
+          headerBtn.innerText = 'ເຂົ້າສູ່ລະບົບ';
+          headerBtn.className = 'bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition';
+          headerBtn.onclick = openAuthScreen;
+        }
+        if (headerLogoutBtn) headerLogoutBtn.classList.add('hidden');
+        if (drawerBtn) {
+          drawerBtn.innerText = 'ເຂົ້າສູ່ລະບົບ';
+          drawerBtn.className = 'bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition';
+          drawerBtn.onclick = () => { closeSidebarMenu(); openAuthScreen(); };
+        }
+        if (drawerLogoutBtn) drawerLogoutBtn.classList.add('hidden');
+      } else {
+        if (headerBtn) {
+          headerBtn.innerText = 'ປ່ຽນບັນຊີ';
+          headerBtn.className = 'bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition';
+          headerBtn.onclick = openAuthScreen;
+        }
+        if (headerLogoutBtn) headerLogoutBtn.classList.remove('hidden');
+        if (drawerBtn) {
+          drawerBtn.innerText = 'ປ່ຽນບັນຊີ';
+          drawerBtn.className = 'bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl transition';
+          drawerBtn.onclick = () => { closeSidebarMenu(); openAuthScreen(); };
+        }
+        if (drawerLogoutBtn) drawerLogoutBtn.classList.remove('hidden');
+      }
+
+      const accKey = normalizeAccountKey(accountObj.email);
+      const cached = localStorage.getItem(`planing2027_data_${accKey}`);
+      if (cached) {
+        try {
+          state = { ...getDefaultState(), ...JSON.parse(cached) };
+        } catch (e) {
+          state = getDefaultState();
+        }
+      } else {
+        state = getDefaultState();
+      }
+
+      renderAllViews();
+      switchPage('dashboard');
+
+      if (db && firebaseUser) {
+        attachCloudListener();
+      }
+    }
+
+    window.openAuthScreen = function() {
+      document.getElementById('app-workspace').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    };
+
+    window.confirmLogout = function() {
+      const emailText = currentAccount?.email || 'ບັນຊີປັດຈຸບັນ';
+      openModal(
+        'ອອກຈາກລະບົບ (Logout)?',
+        `ທ່ານຕ້ອງການອອກຈາກບັນຊີ ${emailText} ບໍ່? ຂໍ້ມູນທີ່ບັນທຶກໄວ້ຍັງຄົງປອດໄພໃນເຄື່ອງ/Cloud.`,
+        handleLogout
+      );
+    };
+
+    window.handleLogout = function() {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      localStorage.removeItem('planing2027_active_session');
+      completeLogin({ email: 'personal@planing2027.app', name: 'Personal User' }, true);
+      showToast('ອອກຈາກລະບົບສຳເລັດແລ້ວ', '👋');
+    };
+
+    function attachCloudListener() {
+      if (!db || !firebaseUser || !currentAccount) return;
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+      const accKey = normalizeAccountKey(currentAccount.email);
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'planing_accounts', accKey);
+
+      unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+        if (snap.exists()) {
+          const remoteData = snap.data();
+          if (remoteData && remoteData.payload) {
+            state = { ...getDefaultState(), ...JSON.parse(remoteData.payload) };
+            localStorage.setItem(`planing2027_data_${accKey}`, JSON.stringify(state));
+            renderAllViews();
+            updateSyncStatus('Synced ແລ້ວ');
+          }
+        } else {
+          saveState(true);
+        }
+      }, (err) => {
+        console.warn('Cloud listener fallback to local:', err);
+        updateSyncStatus('Local Mode');
+      });
+    }
+
+    async function saveState(silent = false) {
+      if (!currentAccount) return;
+      const accKey = normalizeAccountKey(currentAccount.email);
+      localStorage.setItem(`planing2027_data_${accKey}`, JSON.stringify(state));
+      updateAllKPIs();
+
+      if (db && firebaseUser) {
+        try {
+          updateSyncStatus('ກຳລັງ Sync...');
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'planing_accounts', accKey);
+          await setDoc(docRef, {
+            email: currentAccount.email,
+            updatedAt: Date.now(),
+            payload: JSON.stringify(state)
+          });
+          updateSyncStatus('Cloud Sync ແລ້ວ');
+          if (!silent) showToast('ບັນທຶກ & Sync ຂຶ້ນ Cloud ສຳເລັດ!', '☁️');
+        } catch (err) {
+          updateSyncStatus('ບັນທຶກໃນເຄື່ອງ');
+          if (!silent) showToast('ບັນທຶກຂໍ້ມູນສຳເລັດ!', '✅');
+        }
+      } else {
+        if (!silent) showToast('ບັນທຶກຂໍ້ມູນສຳເລັດ!', '✅');
+      }
+    }
+
+    function updateSyncStatus(text) {
+      const el = document.getElementById('sync-status-text');
+      const dot = document.getElementById('network-dot');
+      const isOnline = navigator.onLine;
+      if (!isOnline) {
+        if (el) el.innerText = 'Offline • ໃຊ້ງານໃນເຄື່ອງ';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        return;
+      }
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      if (el) el.innerText = text ? `Online • ${text}` : 'Online • Cloud Sync ພ້ອມໃຊ້';
+    }
+
+    function setupPWAAndOfflineSupport() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#0F172A"/><text x="96" y="114" font-family="sans-serif" font-size="64" font-weight="800" fill="#60A5FA" text-anchor="middle">P27</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+        const manifestObj = {
+          name: 'Planing 2027 • ຊີວິດທີ່ດີຕ້ອງມີການວາງແຜນ',
+          short_name: 'Planing 2027',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          background_color: '#0F172A',
+          theme_color: '#0F172A',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) {
+          manifestLink.setAttribute('href', URL.createObjectURL(manifestBlob));
+        }
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'planing-2027-cache-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+              );
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(
+                caches.keys().then((keys) => Promise.all(
+                  keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+                ))
+              );
+              self.clients.claim();
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                caches.match(event.request).then((cached) => {
+                  const networkFetch = fetch(event.request).then((res) => {
+                    if (res && res.status === 200 && res.type === 'basic') {
+                      const copy = res.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                    }
+                    return res;
+                  }).catch(() => cached);
+                  return cached || networkFetch;
+                })
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {
+        console.warn('PWA setup fallback:', e);
+      }
+
+      window.addEventListener('online', () => {
+        updateSyncStatus('ກັບມາ Online ແລ້ວ');
+        showToast('ເຊື່ອມຕໍ່ອິນເຕີເນັດຄືນແລ້ວ • ກຳລັງ Sync', '🌐');
+        saveState(true);
+      });
+
+      window.addEventListener('offline', () => {
+        updateSyncStatus('Offline');
+        showToast('ທ່ານກຳລັງໃຊ້ງານແບບ Offline (ບັນທຶກໃນເຄື່ອງອັດຕະໂນມັດ)', '📴');
+      });
+    }
+
+    window.toggleSidebarMenu = function() {
+      const drawer = document.getElementById('sidebar-drawer');
+      const backdrop = document.getElementById('menu-backdrop');
+      const isClosed = drawer.classList.contains('-translate-x-full');
+      if (isClosed) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        closeSidebarMenu();
+      }
+    };
+
+    window.closeSidebarMenu = function() {
+      const drawer = document.getElementById('sidebar-drawer');
+      const backdrop = document.getElementById('menu-backdrop');
+      if (drawer) drawer.classList.add('-translate-x-full');
+      if (backdrop) backdrop.classList.add('hidden');
+    };
+
+    window.selectMenuPage = function(pageId) {
+      switchPage(pageId);
+      closeSidebarMenu();
+    };
+
+    window.switchPage = function(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 flex items-center gap-3 transition';
+      });
+      const activeBtn = document.getElementById(`nav-${pageId}`);
+      if (activeBtn) {
+        activeBtn.className = 'nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-bold bg-blue-600 text-white flex items-center gap-3 transition';
+      }
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.className = 'mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold text-slate-400';
+      });
+      const activeMobileBtn = document.getElementById(`mnav-${pageId}`);
+      if (activeMobileBtn) {
+        activeMobileBtn.className = 'mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold text-blue-300 bg-slate-800';
+      }
+    };
+
+    window.exportBackup = function() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `planing_2027_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      localStorage.setItem('planing2027_last_backup_ts', String(Date.now()));
+      checkBackupReminderBanner();
+      showToast('ດາວໂຫຼດໄຟລ໌ສຳຮອງຂໍ້ມູນສຳເລັດ', '💾');
+    };
+
+    window.importBackup = function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || '{}'));
+          state = { ...getDefaultState(), ...parsed };
+          saveState(false);
+          renderAllViews();
+          showToast('ກູ້ຄືນຂໍ້ມູນສຳເລັດແລ້ວ!', '📂');
+        } catch (err) {
+          showToast('ໄຟລ໌ສຳຮອງບໍ່ຖືກຕ້ອງ', '❌');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    };
+
+    function checkBackupReminderBanner() {
+      const banner = document.getElementById('backup-reminder-banner');
+      if (!banner) return;
+      const lastTs = parseInt(localStorage.getItem('planing2027_last_backup_ts') || '0', 10);
+      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+      if (!lastTs || (Date.now() - lastTs) >= thirtyDaysMs) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderWeeklySchedule() {
+      const tbody = document.getElementById('weekly-schedule-tbody');
+      if (!tbody) return;
+      if (!Array.isArray(state.weeklyScheduleRows) || state.weeklyScheduleRows.length === 0) {
+        state.weeklyScheduleRows = JSON.parse(JSON.stringify(defaultWeeklyScheduleRows));
+      }
+
+      const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+      const getCellStyle = (type) => {
+        switch (type) {
+          case 'teach':
+            return {
+              tdClass: 'bg-blue-900 text-white border-r border-slate-200',
+              titleClass: 'font-bold text-white',
+              subClass: 'text-[11px] text-blue-200 mt-0.5'
+            };
+          case 'weekend-morning':
+            return {
+              tdClass: 'bg-amber-50/80 text-slate-800 border-r border-slate-200',
+              titleClass: 'font-semibold text-slate-900',
+              subClass: 'text-[11px] text-amber-800 mt-0.5'
+            };
+          case 'garden':
+            return {
+              tdClass: 'bg-emerald-50 text-emerald-950 border-r border-slate-200',
+              titleClass: 'font-bold text-emerald-950',
+              subClass: 'text-[11px] text-emerald-700 mt-0.5'
+            };
+          case 'read':
+            return {
+              tdClass: 'bg-indigo-50 text-indigo-950 border-r border-slate-200',
+              titleClass: 'font-bold text-indigo-950',
+              subClass: 'text-[11px] text-indigo-700 mt-0.5'
+            };
+          default:
+            return {
+              tdClass: 'bg-white text-slate-700 border-r border-slate-200',
+              titleClass: 'font-semibold text-slate-800',
+              subClass: 'text-[11px] text-slate-500 mt-0.5'
+            };
+        }
+      };
+
+      tbody.innerHTML = state.weeklyScheduleRows.map((row, rowIdx) => {
+        const dayCellsHtml = dayKeys.map(dayKey => {
+          const cell = row[dayKey] || { title: '', sub: '', type: 'flex' };
+          const style = getCellStyle(cell.type);
+          return `
+            <td class="p-3 align-top relative group ${style.tdClass}">
+              <button onclick="cycleWeeklyCellColor(${rowIdx}, '${dayKey}')" title="ປ່ຽນສີບລັອກ" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 text-[10px] bg-black/20 hover:bg-black/40 text-white px-1.5 py-0.5 rounded transition">🎨</button>
+              <div contenteditable="true" data-placeholder="ພິມຫົວຂໍ້..." onblur="updateWeeklyCell(${rowIdx}, '${dayKey}', 'title', this.innerText)" class="${style.titleClass} min-h-[1.25rem] focus:outline-none focus:ring-2 focus:ring-blue-400 rounded px-1 pr-5">${cell.title || ''}</div>
+              <div contenteditable="true" data-placeholder="ລາຍລະອຽດ..." onblur="updateWeeklyCell(${rowIdx}, '${dayKey}', 'sub', this.innerText)" class="${style.subClass} min-h-[1rem] focus:outline-none focus:ring-2 focus:ring-blue-400 rounded px-1">${cell.sub || ''}</div>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="p-3 font-bold bg-slate-50 border-r border-slate-200 text-slate-800 align-top">
+              <div contenteditable="true" data-placeholder="00:00 – 00:00" onblur="updateWeeklyRowTime(${rowIdx}, this.innerText)" class="min-h-[1.25rem] focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-1 py-0.5">${row.time || ''}</div>
+            </td>
+            ${dayCellsHtml}
+            <td class="p-2 text-center align-middle bg-slate-50/60 space-y-1">
+              <button onclick="duplicateWeeklyRow(${rowIdx})" title="ສຳເນົາແຖວນີ້" class="block mx-auto text-xs text-slate-400 hover:text-blue-700 font-bold px-2 py-0.5 rounded">⧉</button>
+              <button onclick="deleteWeeklyRow(${rowIdx})" title="ລຶບແຖວເວລານີ້" class="block mx-auto text-xs text-slate-400 hover:text-red-600 font-bold px-2 py-0.5 rounded">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.cycleWeeklyCellColor = function(rowIdx, dayKey) {
+      if (!state.weeklyScheduleRows[rowIdx] || !state.weeklyScheduleRows[rowIdx][dayKey]) return;
+      const types = ['flex', 'teach', 'weekend-morning', 'garden', 'read'];
+      const curr = state.weeklyScheduleRows[rowIdx][dayKey].type || 'flex';
+      const next = types[(types.indexOf(curr) + 1) % types.length];
+      state.weeklyScheduleRows[rowIdx][dayKey].type = next;
+      saveState(true);
+      renderWeeklySchedule();
+    };
+
+    window.duplicateWeeklyRow = function(rowIdx) {
+      const source = state.weeklyScheduleRows[rowIdx];
+      if (!source) return;
+      const copy = JSON.parse(JSON.stringify(source));
+      copy.id = 'ws_' + Date.now();
+      state.weeklyScheduleRows.splice(rowIdx + 1, 0, copy);
+      saveState(false);
+      renderWeeklySchedule();
+    };
+
+    window.resetWeeklyDefault = function() {
+      openModal('ລ້າງຕາຕະລາງເປັນຄ່າຫວ່າງ?', 'ຕ້ອງການລ້າງຂໍ້ມູນໃນຕາຕະລາງປະຈຳອາທິດເພື່ອເຕີມຂໍ້ມູນໃໝ່ເອງບໍ່?', () => {
+        state.weeklyScheduleRows = JSON.parse(JSON.stringify(defaultWeeklyScheduleRows));
+        saveState(false);
+        renderWeeklySchedule();
+      });
+    };
+
+    window.addWeeklyRow = function() {
+      if (!state.weeklyScheduleRows) state.weeklyScheduleRows = [];
+      state.weeklyScheduleRows.push(createEmptyWeeklyRow(''));
+      saveState(false);
+      renderWeeklySchedule();
+    };
+
+    window.updateWeeklyRowTime = function(rowIdx, newTime) {
+      if (!state.weeklyScheduleRows[rowIdx]) return;
+      const cleaned = newTime.trim();
+      if (state.weeklyScheduleRows[rowIdx].time !== cleaned) {
+        state.weeklyScheduleRows[rowIdx].time = cleaned;
+        saveState(true);
+      }
+    };
+
+    window.updateWeeklyCell = function(rowIdx, dayKey, field, newVal) {
+      if (!state.weeklyScheduleRows[rowIdx] || !state.weeklyScheduleRows[rowIdx][dayKey]) return;
+      const cleaned = newVal.trim();
+      if (state.weeklyScheduleRows[rowIdx][dayKey][field] !== cleaned) {
+        state.weeklyScheduleRows[rowIdx][dayKey][field] = cleaned;
+        saveState(true);
+      }
+    };
+
+    window.deleteWeeklyRow = function(rowIdx) {
+      if (state.weeklyScheduleRows.length <= 1) {
+        showToast('ຕ້ອງມີຢ່າງໜ້ອຍ 1 ແຖວໃນຕາຕະລາງ', '⚠️');
+        return;
+      }
+      openModal('ລຶບແຖວເວລານີ້?', 'ທ່ານຕ້ອງການລຶບຊ່ວງເວລານີ້ອອກຈາກຕາຕະລາງປະຈຳອາທິດບໍ່?', () => {
+        state.weeklyScheduleRows.splice(rowIdx, 1);
+        saveState(false);
+        renderWeeklySchedule();
+      });
+    };
+
+    window.quickAddIdeaFromDash = function() {
+      const cat = document.getElementById('dash-idea-cat').value;
+      const input = document.getElementById('dash-idea-input');
+      const title = input.value.trim();
+      if (!title) {
+        showToast('ກະລຸນາພິມໄອເດຍກ່ອນບັນທຶກ', '⚠️');
+        return;
+      }
+      state.ideas.unshift({
+        id: 'id_' + Date.now(),
+        category: cat,
+        title: title,
+        detail: 'ບັນທຶກດ່ວນຈາກໜ້າຫຼັກ',
+        status: 'ໄອເດຍໃໝ່',
+        date: new Date().toLocaleDateString('lo-LA')
+      });
+      input.value = '';
+      saveState(false);
+      renderIdeas();
+    };
+
+    window.addIdea = function() {
+      const cat = document.getElementById('idea-category').value;
+      const titleEl = document.getElementById('idea-title');
+      const detailEl = document.getElementById('idea-detail');
+      const title = titleEl.value.trim();
+      const detail = detailEl.value.trim();
+
+      if (!title) {
+        showToast('ກະລຸນາໃສ່ຫົວຂໍ້ Idea', '⚠️');
+        return;
+      }
+
+      state.ideas.unshift({
+        id: 'id_' + Date.now(),
+        category: cat,
+        title: title,
+        detail: detail || 'ບໍ່ມີລາຍລະອຽດເພີ່ມເຕີມ',
+        status: 'ໄອເດຍໃໝ່',
+        date: new Date().toLocaleDateString('lo-LA')
+      });
+
+      titleEl.value = '';
+      detailEl.value = '';
+      saveState(false);
+      renderIdeas();
+    };
+
+    window.filterIdeas = function(category) {
+      currentIdeaFilter = category;
+      document.querySelectorAll('.idea-filter-btn').forEach(btn => {
+        if (btn.innerText.includes(category) || (category === 'ALL' && btn.innerText.includes('ທັງໝົດ'))) {
+          btn.className = 'idea-filter-btn bg-slate-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition';
+        } else {
+          btn.className = 'idea-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-3.5 py-1.5 rounded-full transition';
+        }
+      });
+      renderIdeas();
+    };
+
+    window.cycleIdeaStatus = function(id) {
+      const item = state.ideas.find(i => i.id === id);
+      if (!item) return;
+      const statuses = ['ໄອເດຍໃໝ່', 'ກຳລັງວາງແຜນ', 'ລົງມືເຮັດແລ້ວ'];
+      const nextIdx = (statuses.indexOf(item.status) + 1) % statuses.length;
+      item.status = statuses[nextIdx];
+      saveState(true);
+      renderIdeas();
+    };
+
+    window.deleteIdea = function(id) {
+      openModal('ລຶບ Idea ນີ້?', 'ທ່ານຕ້ອງການລຶບໄອເດຍນີ້ອອກຈາກຄັງບັນທຶກບໍ່?', () => {
+        state.ideas = state.ideas.filter(i => i.id !== id);
+        saveState(false);
+        renderIdeas();
+      });
+    };
+
+    window.updateIdeaField = function(id, field, val) {
+      const item = state.ideas.find(i => i.id === id);
+      if (!item) return;
+      const cleaned = val.trim();
+      if (cleaned && item[field] !== cleaned) {
+        item[field] = cleaned;
+        saveState(true);
+      }
+    };
+
+    function renderIdeas() {
+      const grid = document.getElementById('ideas-grid');
+      if (!grid) return;
+
+      const filtered = currentIdeaFilter === 'ALL'
+        ? state.ideas
+        : state.ideas.filter(i => i.category === currentIdeaFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm border border-dashed border-slate-200 rounded-2xl">ຍັງບໍ່ມີໄອເດຍໃນໝວດນີ້</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex justify-between items-center gap-2 mb-2">
+              <span class="text-[11px] font-bold bg-blue-100 text-blue-900 px-2.5 py-0.5 rounded-lg">${item.category}</span>
+              <button onclick="deleteIdea('${item.id}')" class="text-xs text-slate-400 hover:text-red-600 font-bold">✕</button>
+            </div>
+            <h4 contenteditable="true" onblur="updateIdeaField('${item.id}', 'title', this.innerText)" class="font-bold text-slate-900 text-sm rounded px-1">${item.title}</h4>
+            <p contenteditable="true" onblur="updateIdeaField('${item.id}', 'detail', this.innerText)" class="text-xs text-slate-600 mt-1 leading-relaxed rounded px-1">${item.detail}</p>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-200/70">
+            <span class="text-[10px] text-slate-400">${item.date || ''}</span>
+            <button onclick="cycleIdeaStatus('${item.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-blue-400 transition">
+              🔄 ${item.status}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.addBook = function() {
+      const titleEl = document.getElementById('book-title');
+      const authorEl = document.getElementById('book-author');
+      const progressEl = document.getElementById('book-progress');
+      const notesEl = document.getElementById('book-notes');
+
+      const title = titleEl.value.trim();
+      if (!title) {
+        showToast('ກະລຸນາໃສ່ຊື່ປຶ້ມ', '⚠️');
+        return;
+      }
+
+      state.books.unshift({
+        id: 'bk_' + Date.now(),
+        title: title,
+        author: authorEl.value.trim() || 'ບໍ່ລະບຸຜູ້ຂຽນ',
+        progress: Math.min(100, Math.max(0, parseInt(progressEl.value) || 0)),
+        notes: notesEl.value.trim()
+      });
+
+      titleEl.value = '';
+      authorEl.value = '';
+      progressEl.value = '0';
+      notesEl.value = '';
+      saveState(false);
+      renderBooks();
+    };
+
+    window.updateBookProgress = function(id, val) {
+      const book = state.books.find(b => b.id === id);
+      if (!book) return;
+      book.progress = parseInt(val) || 0;
+      saveState(true);
+      renderBooks();
+    };
+
+    window.updateBookNotes = function(id, val) {
+      const book = state.books.find(b => b.id === id);
+      if (!book) return;
+      book.notes = val;
+      saveState(true);
+    };
+
+    window.updateBookField = function(id, field, val) {
+      const book = state.books.find(b => b.id === id);
+      if (!book) return;
+      const cleaned = val.replace(/^📖\s*/, '').replace(/^ໂດຍ:\s*/, '').trim();
+      if (cleaned && book[field] !== cleaned) {
+        book[field] = cleaned;
+        saveState(true);
+      }
+    };
+
+    window.deleteBook = function(id) {
+      openModal('ລຶບປຶ້ມເຫຼັ້ມນີ້?', 'ທ່ານຕ້ອງການລຶບບັນທຶກການອ່ານປຶ້ມເຫຼັ້ມນີ້ອອກບໍ່?', () => {
+        state.books = state.books.filter(b => b.id !== id);
+        saveState(false);
+        renderBooks();
+      });
+    };
+
+    function renderBooks() {
+      const list = document.getElementById('books-list');
+      if (!list) return;
+
+      if (state.books.length === 0) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm border border-dashed border-slate-200 rounded-2xl">ຍັງບໍ່ມີລາຍຊື່ປຶ້ມ — ເພີ່ມປຶ້ມເຫຼັ້ມທຳອິດຂອງທ່ານໄດ້ດ້ານເທິງ</div>`;
+        return;
+      }
+
+      list.innerHTML = state.books.map(book => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
+          <div class="flex justify-between items-start gap-2">
+            <div class="flex-1">
+              <h4 contenteditable="true" onblur="updateBookField('${book.id}', 'title', this.innerText)" class="font-bold text-slate-900 text-sm rounded px-1">📖 ${book.title}</h4>
+              <p contenteditable="true" onblur="updateBookField('${book.id}', 'author', this.innerText)" class="text-xs text-slate-500 rounded px-1">ໂດຍ: ${book.author}</p>
+            </div>
+            <button onclick="deleteBook('${book.id}')" class="text-xs text-slate-400 hover:text-red-600 font-bold">✕</button>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slate-600">ຄວາມຄືບໜ້າການອ່ານ</span>
+              <span class="text-blue-900">${book.progress}% ${book.progress === 100 ? '🎉 ອ່ານຈົບແລ້ວ' : ''}</span>
+            </div>
+            <input type="range" min="0" max="100" value="${book.progress}" onchange="updateBookProgress('${book.id}', this.value)" class="w-full accent-blue-900 cursor-pointer">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">ຂໍ້ຄິດສຳຄັນ (Key Takeaways):</label>
+            <textarea rows="2" onchange="updateBookNotes('${book.id}', this.value)" placeholder="ຈົດຂໍ້ຄິດທີ່ໄດ້ຈາກປຶ້ມ..." class="w-full text-xs text-slate-700 bg-white border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:border-blue-800">${book.notes || ''}</textarea>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderReports() {
+      const container = document.getElementById('reports-list');
+      if (!container) return;
+
+      if (state.milestones.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-200 rounded-2xl">ຍັງບໍ່ມີລາຍການສົ່ງລາຍງານ</div>`;
+        updateAllKPIs();
+        return;
+      }
+
+      container.innerHTML = state.milestones.map((m, idx) => `
+        <div class="p-4 rounded-2xl border ${m.done ? 'bg-blue-50/70 border-blue-200' : 'bg-white border-slate-200'} flex items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-3.5 flex-1 min-w-0">
+            <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMilestone(${idx})" class="w-5 h-5 rounded text-blue-900 cursor-pointer shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span contenteditable="true" onblur="updateReportField(${idx}, 'date', this.innerText)" class="text-xs font-extrabold bg-slate-900 text-white px-2.5 py-0.5 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400">${m.date}</span>
+                <span contenteditable="true" onblur="updateReportField(${idx}, 'category', this.innerText)" class="text-[11px] font-semibold text-blue-900 bg-blue-100 px-2 py-0.5 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400">${m.category}</span>
+              </div>
+              <div contenteditable="true" onblur="updateReportField(${idx}, 'title', this.innerText)" class="font-bold text-sm sm:text-base mt-1 rounded px-1 ${m.done ? 'line-through text-slate-500' : 'text-slate-900'}">${m.title}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="hidden sm:inline-block text-xs font-bold px-3 py-1 rounded-full ${m.done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${m.done ? '✅ ສຳເລັດແລ້ວ' : '⏳ ລໍຖ້າດຳເນີນການ'}
+            </span>
+            <button onclick="deleteReportItem(${idx})" title="ລຶບລາຍການນີ້" class="text-xs text-slate-400 hover:text-red-600 font-bold px-2 py-1 rounded">✕</button>
+          </div>
+        </div>
+      `).join('');
+      updateAllKPIs();
+    }
+
+    window.addReportItem = function() {
+      const dateEl = document.getElementById('new-report-date');
+      const catEl = document.getElementById('new-report-category');
+      const titleEl = document.getElementById('new-report-title');
+
+      const dateVal = dateEl.value.trim() || 'ກຳນົດເອງ 2027';
+      const catVal = catEl.value.trim() || 'ວັນສົ່ງລາຍງານ';
+      const titleVal = titleEl.value.trim();
+
+      if (!titleVal) {
+        showToast('ກະລຸນາໃສ່ຫົວຂໍ້ລາຍງານ', '⚠️');
+        return;
+      }
+
+      state.milestones.push({
+        id: 'rep_' + Date.now(),
+        date: dateVal,
+        category: catVal,
+        title: titleVal,
+        done: false
+      });
+
+      dateEl.value = '';
+      catEl.value = '';
+      titleEl.value = '';
+      saveState(false);
+      renderReports();
+    };
+
+    window.updateReportField = function(idx, field, val) {
+      if (!state.milestones[idx]) return;
+      const cleaned = val.trim();
+      if (cleaned && state.milestones[idx][field] !== cleaned) {
+        state.milestones[idx][field] = cleaned;
+        saveState(true);
+      }
+    };
+
+    window.deleteReportItem = function(idx) {
+      openModal('ລຶບລາຍການລາຍງານ?', 'ທ່ານຕ້ອງການລຶບລາຍການລາຍງານນີ້ອອກບໍ່?', () => {
+        state.milestones.splice(idx, 1);
+        saveState(false);
+        renderReports();
+      });
+    };
+
+    window.toggleMilestone = function(idx) {
+      state.milestones[idx].done = !state.milestones[idx].done;
+      saveState(false);
+      renderReports();
+    };
+
+    function renderMeetings() {
+      const container = document.getElementById('meetings-list');
+      const badge = document.getElementById('meetings-count-badge');
+      if (!state.meetings) state.meetings = [];
+      if (badge) badge.innerText = `${state.meetings.length} ລາຍການປະຊຸມ`;
+      if (!container) return;
+
+      if (state.meetings.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-200 rounded-2xl">ຍັງບໍ່ມີຕາຕະລາງປະຊຸມ — ສາມາດເພີ່ມ ແລະ ຂຽນເນື້ອຫາການປະຊຸມໄດ້ດ້ານເທິງ</div>`;
+        return;
+      }
+
+      container.innerHTML = state.meetings.map((mt, idx) => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
+          <div class="flex flex-wrap justify-between items-start gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span contenteditable="true" onblur="updateMeetingField(${idx}, 'datetime', this.innerText)" class="text-xs font-extrabold bg-blue-950 text-blue-200 px-3 py-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">${mt.datetime || 'ລະບຸວັນທີ & ເວລາ'}</span>
+              <span contenteditable="true" onblur="updateMeetingField(${idx}, 'location', this.innerText)" class="text-xs font-semibold bg-white text-slate-700 border border-slate-200 px-3 py-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">${mt.location || 'ສະຖານທີ່'}</span>
+            </div>
+            <button onclick="deleteMeeting(${idx})" title="ລຶບລາຍການປະຊຸມ" class="text-xs text-slate-400 hover:text-red-600 font-bold px-2 py-1 rounded">✕</button>
+          </div>
+          <div contenteditable="true" onblur="updateMeetingField(${idx}, 'title', this.innerText)" class="text-sm font-bold text-slate-900 bg-white border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:border-blue-800">${mt.title || 'ຫົວຂໍ້ປະຊຸມ'}</div>
+          <textarea rows="2" onchange="updateMeetingField(${idx}, 'notes', this.value)" onblur="updateMeetingField(${idx}, 'notes', this.value)" placeholder="ຂຽນເນື້ອຫາການປະຊຸມ..." class="w-full text-sm text-slate-700 bg-white border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:border-blue-800">${mt.notes || ''}</textarea>
+        </div>
+      `).join('');
+    }
+
+    window.addMeeting = function() {
+      const dtEl = document.getElementById('new-meeting-datetime');
+      const titleEl = document.getElementById('new-meeting-title');
+      const locEl = document.getElementById('new-meeting-location');
+      const notesEl = document.getElementById('new-meeting-notes');
+
+      const titleVal = titleEl.value.trim();
+      if (!titleVal) {
+        showToast('ກະລຸນາໃສ່ຫົວຂໍ້ປະຊຸມ', '⚠️');
+        return;
+      }
+
+      if (!state.meetings) state.meetings = [];
+      state.meetings.unshift({
+        id: 'mt_' + Date.now(),
+        datetime: dtEl.value.trim() || 'ກຳນົດເວລາປະຊຸມ',
+        title: titleVal,
+        location: locEl.value.trim() || 'ຫ້ອງປະຊຸມ / Online',
+        notes: notesEl.value.trim()
+      });
+
+      dtEl.value = '';
+      titleEl.value = '';
+      locEl.value = '';
+      notesEl.value = '';
+      saveState(false);
+      renderMeetings();
+    };
+
+    window.updateMeetingField = function(idx, field, val) {
+      if (!state.meetings || !state.meetings[idx]) return;
+      const cleaned = val.trim();
+      if (state.meetings[idx][field] !== cleaned) {
+        state.meetings[idx][field] = cleaned;
+        saveState(true);
+      }
+    };
+
+    window.deleteMeeting = function(idx) {
+      openModal('ລຶບລາຍການປະຊຸມ?', 'ທ່ານຕ້ອງການລຶບຕາຕະລາງປະຊຸມນີ້ອອກບໍ່?', () => {
+        state.meetings.splice(idx, 1);
+        saveState(false);
+        renderMeetings();
+      });
+    };
+
+    const dailyDefaultTasks = [
+      { key: 'teach', label: '📚 ສອນຕາມຕາຕະລາງ / ກຽມບົດສອນ' },
+      { key: 'ai', label: '🤖 ພັດທະນາໂປຣເຈັກ AI (ເວລາຍືດຫຍຸ່ນ)' },
+      { key: 'office', label: '🗂️ ຈັດການວຽກຫ້ອງການ & ເອກະສານ' },
+      { key: 'lifestyle', label: '🌿 ອອກສວນ / ອ່ານໜັງສືພັດທະນາຕົນເອງ' }
+    ];
+
+    const dailyTemplatesData = {
+      teach: [
+        { label: '📖 ທົບທວນເນື້ອໃນ ແລະ ກຽມສື່ການສອນ', priority: 'urgent' },
+        { label: '🎓 ສອນຕາມຕາຕະລາງ ແລະ ເຊັກຊື່ນັກສຶກສາ', priority: 'urgent' },
+        { label: '🗂️ ສະຫຼຸບວຽກຫ້ອງການ ແລະ ເອກະສານປະຈຳວັນ', priority: 'normal' }
+      ],
+      ai: [
+        { label: '🤖 ພັດທະນາ ແລະ ທົດສອບໂປຣເຈັກ AI', priority: 'urgent' },
+        { label: '📑 ກະກຽມເອກະສານ ແລະ ສະຫຼຸບບົດລາຍງານວັນເສົາ', priority: 'urgent' },
+        { label: '🧹 ຈັດລະບຽບໄຟລ໌ງານ ແລະ ອີເມວຄ້າງຄາ', priority: 'normal' }
+      ],
+      garden: [
+        { label: '🌿 ອອກສວນ, ຫົດນ້ຳ ແລະ ເບິ່ງແຍງຕົ້ນໄມ້', priority: 'normal' },
+        { label: '📚 ອ່ານໜັງສືພັດທະນາຕົນເອງ 1 ຊົ່ວໂມງ', priority: 'normal' },
+        { label: '🔄 ທົບທວນຜົນງານອາທິດນີ້ ແລະ ວາງແຜນອາທິດໜ້າ', priority: 'urgent' }
+      ]
+    };
+
+    function formatLaoFullDate(isoDateStr) {
+      if (!isoDateStr) return '';
+      const parts = isoDateStr.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const days = ['ວັນອາທິດ', 'ວັນຈັນ', 'ວັນອັງຄານ', 'ວັນພຸດ', 'ວັນພະຫັດ', 'ວັນສຸກ', 'ວັນເສົາ'];
+      const months = ['ມັງກອນ', 'ກຸມພາ', 'ມີນາ', 'ເມສາ', 'ພຶດສະພາ', 'ມິຖຸນາ', 'ກໍລະກົດ', 'ສິງຫາ', 'ກັນຍາ', 'ຕຸລາ', 'ພະຈິກ', 'ທັນວາ'];
+      return `📅 ${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function ensureDailyLogStruct(dateKey) {
+      if (!state.dailyLogs[dateKey]) {
+        state.dailyLogs[dateKey] = { tasks: {}, customTasks: [], mood: '', note: '' };
+      }
+      if (!state.dailyLogs[dateKey].tasks) state.dailyLogs[dateKey].tasks = {};
+      if (!Array.isArray(state.dailyLogs[dateKey].customTasks)) state.dailyLogs[dateKey].customTasks = [];
+      return state.dailyLogs[dateKey];
+    }
+
+    window.loadDailyLog = function() {
+      const picker = document.getElementById('daily-date-picker');
+      if (!picker) return;
+      if (!picker.value) picker.value = new Date().toISOString().slice(0, 10);
+      const dateKey = picker.value;
+      const log = ensureDailyLogStruct(dateKey);
+
+      const formattedEl = document.getElementById('daily-formatted-date');
+      if (formattedEl) formattedEl.innerText = formatLaoFullDate(dateKey);
+
+      const totalCount = dailyDefaultTasks.length + log.customTasks.length;
+      const doneDefault = dailyDefaultTasks.filter(t => Boolean(log.tasks[t.key])).length;
+      const doneCustom = log.customTasks.filter(ct => Boolean(ct.done)).length;
+      const doneTotal = doneDefault + doneCustom;
+      const pct = totalCount > 0 ? Math.round((doneTotal / totalCount) * 100) : 0;
+
+      const progLabel = document.getElementById('daily-progress-label');
+      const progPct = document.getElementById('daily-progress-pct');
+      const progBar = document.getElementById('daily-progress-bar');
+      if (progLabel) progLabel.innerText = `ສຳເລັດແລ້ວ ${doneTotal} / ${totalCount} ລາຍການ`;
+      if (progPct) progPct.innerText = `${pct}%`;
+      if (progBar) progBar.style.width = `${pct}%`;
+
+      const moods = ['high', 'normal', 'rest'];
+      moods.forEach(m => {
+        const btn = document.getElementById(`mood-btn-${m}`);
+        if (!btn) return;
+        if (log.mood === m) {
+          btn.className = 'mood-btn text-xs font-extrabold px-3 py-1.5 rounded-xl border-2 border-blue-900 bg-blue-900 text-white shadow-sm transition';
+        } else {
+          btn.className = 'mood-btn text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 transition';
+        }
+      });
+
+      const container = document.getElementById('daily-tasks-container');
+      if (!container) return;
+
+      const defaultHtml = dailyDefaultTasks.map(t => `
+        <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:border-blue-300 cursor-pointer transition">
+          <input type="checkbox" ${log.tasks[t.key] ? 'checked' : ''} onchange="toggleDailyTask('${dateKey}', '${t.key}', this.checked)" class="w-5 h-5 rounded text-blue-900 shrink-0">
+          <span class="text-xs sm:text-sm font-semibold text-slate-800 ${log.tasks[t.key] ? 'line-through opacity-60' : ''}">${t.label}</span>
+        </label>
+      `).join('');
+
+      const indexedCustom = log.customTasks.map((ct, idx) => ({ ...ct, origIdx: idx }));
+      indexedCustom.sort((a, b) => (a.priority === 'urgent' ? -1 : 1) - (b.priority === 'urgent' ? -1 : 1));
+
+      const customHtml = indexedCustom.map(ct => {
+        const isUrgent = ct.priority === 'urgent';
+        return `
+          <div class="flex items-center justify-between gap-2 p-3.5 rounded-2xl border ${isUrgent ? 'border-red-200 bg-red-50/40' : 'border-blue-200 bg-blue-50/40'}">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <input type="checkbox" ${ct.done ? 'checked' : ''} onchange="toggleCustomDailyTask('${dateKey}', ${ct.origIdx}, this.checked)" class="w-5 h-5 rounded text-blue-900 cursor-pointer shrink-0">
+              <button onclick="toggleCustomTaskPriority('${dateKey}', ${ct.origIdx})" title="ກົດເພື່ອສະຫຼັບລະດັບຄວາມສຳຄັນ" class="text-xs shrink-0">${isUrgent ? '🔴' : '🟡'}</button>
+              <span contenteditable="true" onblur="updateCustomDailyTaskLabel('${dateKey}', ${ct.origIdx}, this.innerText)" class="text-xs sm:text-sm font-semibold text-slate-800 rounded px-1 flex-1 min-w-0 ${ct.done ? 'line-through opacity-60' : ''}">${ct.label}</span>
+            </div>
+            <button onclick="deleteCustomDailyTask('${dateKey}', ${ct.origIdx})" title="ລຶບລາຍການ" class="text-xs text-slate-400 hover:text-red-600 font-bold px-1.5 shrink-0">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = defaultHtml + customHtml;
+      const noteInput = document.getElementById('daily-note-input');
+      if (noteInput) noteInput.value = log.note || '';
+      renderRecentDailyLogs();
+    };
+
+    window.shiftDailyDate = function(offsetDays) {
+      const picker = document.getElementById('daily-date-picker');
+      if (!picker) return;
+      const parts = (picker.value || new Date().toISOString().slice(0, 10)).split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setDate(d.getDate() + offsetDays);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      picker.value = `${yyyy}-${mm}-${dd}`;
+      loadDailyLog();
+    };
+
+    window.setTodayDaily = function() {
+      const picker = document.getElementById('daily-date-picker');
+      if (picker) {
+        picker.value = new Date().toISOString().slice(0, 10);
+        loadDailyLog();
+      }
+    };
+
+    window.applyDailyTemplate = function(templateKey) {
+      const items = dailyTemplatesData[templateKey];
+      const picker = document.getElementById('daily-date-picker');
+      if (!items || !picker) return;
+      const dateKey = picker.value;
+      const log = ensureDailyLogStruct(dateKey);
+      let addedCount = 0;
+      items.forEach(item => {
+        const exists = log.customTasks.some(ct => ct.label === item.label);
+        if (!exists) {
+          log.customTasks.push({ label: item.label, priority: item.priority, done: false });
+          addedCount++;
+        }
+      });
+      saveState(false);
+      loadDailyLog();
+      if (addedCount === 0) {
+        showToast('ມີລາຍການຈາກແມ່ແບບນີ້ຄົບແລ້ວ', 'ℹ️');
+      }
+    };
+
+    window.addCustomDailyTask = function() {
+      const input = document.getElementById('new-daily-task-input');
+      const prioSelect = document.getElementById('new-daily-task-priority');
+      const picker = document.getElementById('daily-date-picker');
+      if (!input || !picker) return;
+      const label = input.value.trim();
+      if (!label) return;
+      const dateKey = picker.value;
+      const log = ensureDailyLogStruct(dateKey);
+      log.customTasks.push({
+        label,
+        priority: prioSelect ? prioSelect.value : 'normal',
+        done: false
+      });
+      input.value = '';
+      saveState(true);
+      loadDailyLog();
+    };
+
+    window.toggleCustomTaskPriority = function(dateKey, idx) {
+      const ct = state.dailyLogs[dateKey]?.customTasks?.[idx];
+      if (!ct) return;
+      ct.priority = ct.priority === 'urgent' ? 'normal' : 'urgent';
+      saveState(true);
+      loadDailyLog();
+    };
+
+    window.updateCustomDailyTaskLabel = function(dateKey, idx, newText) {
+      const ct = state.dailyLogs[dateKey]?.customTasks?.[idx];
+      if (!ct) return;
+      const cleaned = newText.trim();
+      if (cleaned && ct.label !== cleaned) {
+        ct.label = cleaned;
+        saveState(true);
+        renderRecentDailyLogs();
+      }
+    };
+
+    window.carryOverUnfinishedTasks = function() {
+      const picker = document.getElementById('daily-date-picker');
+      if (!picker) return;
+      const currentKey = picker.value;
+      const log = ensureDailyLogStruct(currentKey);
+      const unfinished = log.customTasks.filter(ct => !ct.done);
+      if (unfinished.length === 0) {
+        showToast('ບໍ່ມີລາຍການວຽກທີ່ຄ້າງຄາໃນມື້ນີ້!', '🎉');
+        return;
+      }
+
+      const parts = currentKey.split('-').map(Number);
+      const nextDate = new Date(parts[0], parts[1] - 1, parts[2]);
+      nextDate.setDate(nextDate.getDate() + 1);
+      const nextKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}-${String(nextDate.getDate()).padStart(2, '0')}`;
+
+      const nextLog = ensureDailyLogStruct(nextKey);
+      unfinished.forEach(item => {
+        if (!nextLog.customTasks.some(ct => ct.label === item.label)) {
+          nextLog.customTasks.push({ label: item.label, priority: item.priority || 'normal', done: false });
+        }
+      });
+
+      saveState(true);
+      showToast(`ຍ້າຍ ${unfinished.length} ວຽກທີ່ຍັງຄ້າງໄປວັນທີ ${nextKey} ແລ້ວ!`, '⏭️');
+      renderRecentDailyLogs();
+    };
+
+    window.setDailyMood = function(moodKey) {
+      const picker = document.getElementById('daily-date-picker');
+      if (!picker) return;
+      const dateKey = picker.value;
+      const log = ensureDailyLogStruct(dateKey);
+      log.mood = log.mood === moodKey ? '' : moodKey;
+      saveState(true);
+      loadDailyLog();
+    };
+
+    function renderRecentDailyLogs() {
+      const listEl = document.getElementById('recent-daily-logs-list');
+      const countEl = document.getElementById('recent-logs-count');
+      if (!listEl) return;
+
+      const moodBadges = {
+        high: '⚡ ພະລັງງານເຕັມ',
+        normal: '🙂 ປົກກະຕິ',
+        rest: '🌿 ຕ້ອງການພັກຜ່ອນ'
+      };
+
+      const entries = Object.keys(state.dailyLogs || {})
+        .filter(dateKey => {
+          const l = state.dailyLogs[dateKey];
+          const hasDefault = Object.values(l.tasks || {}).some(Boolean);
+          const hasCustom = (l.customTasks || []).length > 0;
+          const hasNote = Boolean(l.note && l.note.trim());
+          const hasMood = Boolean(l.mood);
+          return hasDefault || hasCustom || hasNote || hasMood;
+        })
+        .sort((a, b) => b.localeCompare(a))
+        .slice(0, 9);
+
+      if (countEl) countEl.innerText = `${entries.length} ລາຍການ`;
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">ຍັງບໍ່ມີປະຫວັດການບັນທຶກຍ້ອນຫຼັງ</div>`;
+        return;
+      }
+
+      const activeDate = document.getElementById('daily-date-picker')?.value;
+      listEl.innerHTML = entries.map(dateKey => {
+        const l = ensureDailyLogStruct(dateKey);
+        const total = dailyDefaultTasks.length + l.customTasks.length;
+        const done = dailyDefaultTasks.filter(t => Boolean(l.tasks[t.key])).length + l.customTasks.filter(c => Boolean(c.done)).length;
+        const previewNote = (l.note && l.note.trim()) ? l.note.trim() : 'ບໍ່ມີບັນທຶກຂໍ້ຄວາມເພີ່ມເຕີມ';
+        const isSelected = dateKey === activeDate;
+
+        return `
+          <div onclick="jumpToDailyLog('${dateKey}')" class="p-3 rounded-xl border ${isSelected ? 'border-blue-800 bg-blue-50/70' : 'border-slate-200 bg-slate-50/70 hover:border-blue-400'} cursor-pointer transition space-y-1">
+            <div class="flex justify-between items-center gap-1">
+              <span class="text-xs font-extrabold text-slate-900">${dateKey}</span>
+              <span class="text-[10px] font-bold bg-white border border-slate-200 text-blue-900 px-2 py-0.5 rounded-full">✅ ${done}/${total}</span>
+            </div>
+            ${l.mood ? `<div class="text-[10px] font-semibold text-emerald-800">${moodBadges[l.mood] || ''}</div>` : ''}
+            <p class="text-[11px] text-slate-600 truncate">${previewNote}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.jumpToDailyLog = function(dateKey) {
+      const picker = document.getElementById('daily-date-picker');
+      if (picker) {
+        picker.value = dateKey;
+        loadDailyLog();
+      }
+    };
+
+    window.toggleCustomDailyTask = function(dateKey, idx, checked) {
+      if (state.dailyLogs[dateKey]?.customTasks?.[idx]) {
+        state.dailyLogs[dateKey].customTasks[idx].done = checked;
+        saveState(true);
+        loadDailyLog();
+      }
+    };
+
+    window.deleteCustomDailyTask = function(dateKey, idx) {
+      if (state.dailyLogs[dateKey]?.customTasks) {
+        state.dailyLogs[dateKey].customTasks.splice(idx, 1);
+        saveState(true);
+        loadDailyLog();
+      }
+    };
+
+    window.toggleDailyTask = function(dateKey, taskKey, checked) {
+      const log = ensureDailyLogStruct(dateKey);
+      log.tasks[taskKey] = checked;
+      saveState(true);
+      loadDailyLog();
+    };
+
+    window.saveDailyLog = function() {
+      const picker = document.getElementById('daily-date-picker');
+      const noteInput = document.getElementById('daily-note-input');
+      if (!picker || !noteInput) return;
+      const dateKey = picker.value;
+      const log = ensureDailyLogStruct(dateKey);
+      log.note = noteInput.value;
+      saveState(true);
+      renderRecentDailyLogs();
+    };
+
+    window.loadWeeklyReview = function() {
+      const weekSelect = document.getElementById('review-week-select');
+      if (!weekSelect) return;
+      const weekKey = weekSelect.value;
+      const rev = state.weeklyReviews[weekKey] || { wins: '', improve: '', next: '' };
+      const winsEl = document.getElementById('rev-wins');
+      const improveEl = document.getElementById('rev-improve');
+      const nextEl = document.getElementById('rev-next');
+      if (winsEl) winsEl.value = rev.wins || '';
+      if (improveEl) improveEl.value = rev.improve || '';
+      if (nextEl) nextEl.value = rev.next || '';
+    };
+
+    window.saveWeeklyReview = function() {
+      const weekSelect = document.getElementById('review-week-select');
+      if (!weekSelect) return;
+      const weekKey = weekSelect.value;
+      state.weeklyReviews[weekKey] = {
+        wins: document.getElementById('rev-wins')?.value || '',
+        improve: document.getElementById('rev-improve')?.value || '',
+        next: document.getElementById('rev-next')?.value || ''
+      };
+      saveState(true);
+    };
+
+    function updateAllKPIs() {
+      const completedReports = state.milestones.filter(m => m.done).length;
+      const totalReports = state.milestones.length;
+      const pct = totalReports > 0 ? Math.round((completedReports / totalReports) * 100) : 0;
+
+      const kpiReports = document.getElementById('kpi-reports');
+      const kpiReportsBar = document.getElementById('kpi-reports-bar');
+      const kpiReportsPct = document.getElementById('kpi-reports-pct');
+      const badge = document.getElementById('reports-summary-badge');
+
+      if (kpiReports) kpiReports.innerText = `${completedReports} / ${totalReports}`;
+      if (kpiReportsBar) kpiReportsBar.style.width = `${pct}%`;
+      if (kpiReportsPct) kpiReportsPct.innerText = `${pct}%`;
+      if (badge) badge.innerText = `ສຳເລັດ ${completedReports} / ${totalReports}`;
+
+      const kpiIdeas = document.getElementById('kpi-ideas');
+      if (kpiIdeas) kpiIdeas.innerText = `${state.ideas.length} ໄອເດຍ`;
+
+      const completedBooks = state.books.filter(b => Number(b.progress) === 100).length;
+      const yearlyBookGoal = 12;
+      const kpiBooks = document.getElementById('kpi-books');
+      const kpiBooksGoal = document.getElementById('kpi-books-goal');
+      if (kpiBooks) kpiBooks.innerText = `${state.books.length} ເຫຼັ້ມ`;
+      if (kpiBooksGoal) kpiBooksGoal.innerText = `ເປົ້າໝາຍປີ 2027: ຈົບ ${completedBooks} / ${yearlyBookGoal} ເຫຼັ້ມ`;
+
+      updateSmartRemindersAndAnalytics(completedBooks, yearlyBookGoal);
+    }
+
+    function updateSmartRemindersAndAnalytics(completedBooks, yearlyBookGoal) {
+      const pendingReport = state.milestones.find(m => !m.done);
+      const cdMain = document.getElementById('countdown-main-text');
+      const cdSub = document.getElementById('countdown-sub-text');
+      if (cdMain && cdSub) {
+        if (!pendingReport) {
+          cdMain.innerText = '🎉 ສຳເລັດທຸກລາຍການສົ່ງລາຍງານແລ້ວ!';
+          cdSub.innerText = 'ທ່ານສາມາດເພີ່ມລາຍການໃໝ່ໄດ້ໃນໜ້າສົ່ງລາຍງານ';
+        } else {
+          cdMain.innerText = `📅 ລາຍການຕໍ່ໄປ: ${pendingReport.date}`;
+          cdSub.innerText = `${pendingReport.title} (${pendingReport.category})`;
+        }
+      }
+
+      const now = new Date();
+      const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      const dayNamesLo = {
+        mon: 'ວັນຈັນ', tue: 'ວັນອັງຄານ', wed: 'ວັນພຸດ',
+        thu: 'ວັນພະຫັດ', fri: 'ວັນສຸກ', sat: 'ວັນເສົາ', sun: 'ວັນອາທິດ'
+      };
+      const todayKey = dayMap[now.getDay()];
+      const rows = state.weeklyScheduleRows || [];
+      const firstBlock = rows[0]?.[todayKey];
+      const nextTitleEl = document.getElementById('next-activity-title');
+      const nextSubEl = document.getElementById('next-activity-sub');
+      if (nextTitleEl && nextSubEl) {
+        if (firstBlock && (firstBlock.title || firstBlock.sub)) {
+          nextTitleEl.innerText = `${dayNamesLo[todayKey]} (${rows[0].time || 'ຍັງບໍ່ລະບຸເວລາ'}): ${firstBlock.title || 'ບໍ່ມີຫົວຂໍ້'}`;
+          nextSubEl.innerText = firstBlock.sub || 'ຕາມຕາຕະລາງປະຈຳອາທິດ';
+        } else {
+          nextTitleEl.innerText = `ມື້ນີ້ແມ່ນ${dayNamesLo[todayKey]}`;
+          nextSubEl.innerText = 'ຍັງບໍ່ມີຂໍ້ມູນໃນຕາຕະລາງ — ກົດເພື່ອເຕີມຂໍ້ມູນເອງໄດ້';
+        }
+      }
+
+      const logDates = Object.keys(state.dailyLogs || {});
+      const activeDays = logDates.filter(d => {
+        const l = state.dailyLogs[d];
+        const hasDefaultDone = Object.values(l.tasks || {}).some(Boolean);
+        const hasCustomDone = (l.customTasks || []).some(c => c.done);
+        return hasDefaultDone || hasCustomDone || (l.note && l.note.trim().length > 0);
+      }).length;
+      const dailyPct = Math.min(100, Math.round((activeDays / 30) * 100));
+      const barDailyPct = document.getElementById('bar-daily-pct');
+      const barDailyFill = document.getElementById('bar-daily-fill');
+      const barDailyCaption = document.getElementById('bar-daily-caption');
+      const statDailyRate = document.getElementById('stat-daily-rate');
+      if (barDailyPct) barDailyPct.innerText = `${dailyPct}%`;
+      if (barDailyFill) barDailyFill.style.width = `${dailyPct}%`;
+      if (barDailyCaption) barDailyCaption.innerText = `ບັນທຶກມີການເຄື່ອນໄຫວ ${activeDays} ວັນ`;
+      if (statDailyRate) statDailyRate.innerText = `ລາຍວັນ ${activeDays} ວັນ`;
+
+      const booksPct = Math.min(100, Math.round((completedBooks / yearlyBookGoal) * 100));
+      const barBooksPct = document.getElementById('bar-books-pct');
+      const barBooksFill = document.getElementById('bar-books-fill');
+      const barBooksCaption = document.getElementById('bar-books-caption');
+      if (barBooksPct) barBooksPct.innerText = `${booksPct}%`;
+      if (barBooksFill) barBooksFill.style.width = `${booksPct}%`;
+      if (barBooksCaption) barBooksCaption.innerText = `ອ່ານຈົບ ${completedBooks} / ${yearlyBookGoal} ເຫຼັ້ມ`;
+
+      const aiCount = state.ideas.filter(i => i.category === 'AI').length;
+      const gardenCount = state.ideas.filter(i => i.category.includes('ສວນ')).length;
+      const totalAG = aiCount + gardenCount;
+      const aiShare = totalAG > 0 ? Math.round((aiCount / totalAG) * 100) : 50;
+      const gardenShare = 100 - aiShare;
+      const statAG = document.getElementById('stat-ai-garden');
+      const barAi = document.getElementById('bar-ai-fill');
+      const barGarden = document.getElementById('bar-garden-fill');
+      if (statAG) statAG.innerText = `${aiCount} AI • ${gardenCount} ສວນ`;
+      if (barAi) barAi.style.width = `${aiShare}%`;
+      if (barGarden) barGarden.style.width = `${gardenShare}%`;
+    }
+
+    function renderAllViews() {
+      const quickMemo = document.getElementById('quick-memo');
+      if (quickMemo) quickMemo.value = state.quickMemo || '';
+      renderWeeklySchedule();
+      renderMonthlyCalendar();
+      renderYearlyCalendar();
+      renderReports();
+      renderMeetings();
+      renderIdeas();
+      renderBooks();
+      loadDailyLog();
+      loadWeeklyReview();
+      updateAllKPIs();
+    }
+
+    // CALENDAR VIEW (MONTH & YEAR)
+    let currentCalYear = 2027;
+    let currentCalMonth = 0;
+
+    const laoMonthNames = [
+      'ມັງກອນ', 'ກຸມພາ', 'ມີນາ', 'ເມສາ', 'ພຶດສະພາ', 'ມິຖຸນາ',
+      'ກໍລະກົດ', 'ສິງຫາ', 'ກັນຍາ', 'ຕຸລາ', 'ພະຈິກ', 'ທັນວາ'
+    ];
+
+    window.switchScheduleCalendarView = function(view) {
+      ['week', 'month', 'year'].forEach(v => {
+        const el = document.getElementById(`schedule-view-${v}`);
+        const tab = document.getElementById(`cal-tab-${v}`);
+        if (el) el.classList.toggle('hidden', v !== view);
+        if (tab) {
+          tab.className = v === view
+            ? 'px-4 py-2 rounded-xl bg-blue-900 text-white shadow-sm transition'
+            : 'px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+
+      const btnAdd = document.getElementById('btn-add-weekly');
+      const btnReset = document.getElementById('btn-reset-weekly');
+      if (btnAdd) btnAdd.classList.toggle('hidden', view !== 'week');
+      if (btnReset) btnReset.classList.toggle('hidden', view !== 'week');
+
+      if (view === 'month') renderMonthlyCalendar();
+      if (view === 'year') renderYearlyCalendar();
+    };
+
+    window.changeCalendarMonth = function(delta) {
+      currentCalMonth += delta;
+      if (currentCalMonth > 11) {
+        currentCalMonth = 0;
+        currentCalYear++;
+      } else if (currentCalMonth < 0) {
+        currentCalMonth = 11;
+        currentCalYear--;
+      }
+      renderMonthlyCalendar();
+    };
+
+    window.changeCalendarYear = function(delta) {
+      currentCalYear += delta;
+      renderYearlyCalendar();
+      renderMonthlyCalendar();
+    };
+
+    window.setCalendarMonthYear = function() {
+      const mSel = document.getElementById('cal-month-select');
+      const ySel = document.getElementById('cal-year-select');
+      if (mSel) currentCalMonth = parseInt(mSel.value, 10);
+      if (ySel) currentCalYear = parseInt(ySel.value, 10);
+      renderMonthlyCalendar();
+    };
+
+    window.jumpCalendarToCurrent = function() {
+      const now = new Date();
+      currentCalYear = now.getFullYear();
+      currentCalMonth = now.getMonth();
+      renderMonthlyCalendar();
+    };
+
+    window.openMonthFromYear = function(monthIdx) {
+      currentCalMonth = monthIdx;
+      switchScheduleCalendarView('month');
+    };
+
+    function getMilestoneForDate(year, monthIdx, day) {
+      const mName = laoMonthNames[monthIdx];
+      const dd = String(day).padStart(2, '0');
+      return (state.milestones || []).filter(m => {
+        const dStr = (m.date || '').trim();
+        return dStr.includes(mName) && dStr.includes(String(year)) && (dStr.startsWith(dd + ' ') || dStr.startsWith(day + ' '));
+      });
+    }
+
+    function renderMonthlyCalendar() {
+      const grid = document.getElementById('monthly-calendar-grid');
+      if (!grid) return;
+
+      const mSel = document.getElementById('cal-month-select');
+      const ySel = document.getElementById('cal-year-select');
+      if (mSel) mSel.value = String(currentCalMonth);
+      if (ySel) {
+        if (!Array.from(ySel.options).some(o => Number(o.value) === currentCalYear)) {
+          const opt = document.createElement('option');
+          opt.value = String(currentCalYear);
+          opt.textContent = String(currentCalYear);
+          ySel.appendChild(opt);
+        }
+        ySel.value = String(currentCalYear);
+      }
+
+      const firstDayWeek = new Date(currentCalYear, currentCalMonth, 1).getDay();
+      const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDayWeek; i++) {
+        cellsHtml += `<div class="bg-slate-50/70 min-h-[82px] p-2"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isoKey = `${currentCalYear}-${String(currentCalMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isToday = isoKey === todayIso;
+        const isSaturday = new Date(currentCalYear, currentCalMonth, day).getDay() === 6;
+        const dayLog = state.dailyLogs?.[isoKey];
+        const hasLog = dayLog && (
+          Object.values(dayLog.tasks || {}).some(Boolean) ||
+          (dayLog.customTasks || []).length > 0 ||
+          Boolean(dayLog.note && dayLog.note.trim())
+        );
+        const dayMilestones = getMilestoneForDate(currentCalYear, currentCalMonth, day);
+
+        const badgesHtml = dayMilestones.map(m => `
+          <div class="text-[10px] font-bold bg-blue-900 text-white px-1.5 py-0.5 rounded truncate mt-1" title="${m.title}">
+            📌 ${m.title}
+          </div>
+        `).join('');
+
+        cellsHtml += `
+          <div onclick="openDailyFromCalendar('${isoKey}')" class="bg-white hover:bg-blue-50/60 min-h-[82px] p-2 cursor-pointer transition flex flex-col justify-between ${isToday ? 'ring-2 ring-inset ring-blue-600' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold ${isToday ? 'bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center' : isSaturday ? 'text-blue-900' : 'text-slate-800'}">${day}</span>
+              ${hasLog ? `<span class="w-2 h-2 rounded-full bg-emerald-500" title="ມີບັນທຶກລາຍວັນ"></span>` : ''}
+            </div>
+            <div class="mt-1 space-y-0.5">
+              ${badgesHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      const totalCells = firstDayWeek + daysInMonth;
+      const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let i = 0; i < remainder; i++) {
+        cellsHtml += `<div class="bg-slate-50/70 min-h-[82px] p-2"></div>`;
+      }
+
+      grid.innerHTML = cellsHtml;
+    }
+
+    function renderYearlyCalendar() {
+      const grid = document.getElementById('yearly-calendar-grid');
+      const heading = document.getElementById('yearly-calendar-heading');
+      if (heading) heading.innerText = `ປະຕິທິນປະຈຳປີ ${currentCalYear}`;
+      if (!grid) return;
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      grid.innerHTML = laoMonthNames.map((mName, mIdx) => {
+        const firstDay = new Date(currentCalYear, mIdx, 1).getDay();
+        const totalDays = new Date(currentCalYear, mIdx + 1, 0).getDate();
+        let miniDays = '';
+
+        for (let b = 0; b < firstDay; b++) {
+          miniDays += `<div></div>`;
+        }
+        for (let d = 1; d <= totalDays; d++) {
+          const isoKey = `${currentCalYear}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isToday = isoKey === todayIso;
+          const hasMs = getMilestoneForDate(currentCalYear, mIdx, d).length > 0;
+          const dayLog = state.dailyLogs?.[isoKey];
+          const hasLog = dayLog && (Object.values(dayLog.tasks || {}).some(Boolean) || (dayLog.customTasks || []).length > 0 || Boolean(dayLog.note && dayLog.note.trim()));
+
+          let cls = 'text-slate-700 hover:bg-blue-100';
+          if (isToday) cls = 'bg-blue-600 text-white font-extrabold';
+          else if (hasMs) cls = 'bg-blue-900 text-white font-bold';
+          else if (hasLog) cls = 'bg-emerald-100 text-emerald-900 font-bold';
+
+          miniDays += `<div onclick="event.stopPropagation(); openDailyFromCalendar('${isoKey}')" class="w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[11px] cursor-pointer transition ${cls}">${d}</div>`;
+        }
+
+        return `
+          <div onclick="openMonthFromYear(${mIdx})" class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:border-blue-400 cursor-pointer transition space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="text-sm font-extrabold text-slate-900">${mName} ${currentCalYear}</span>
+              <span class="text-[11px] font-bold text-blue-800">ເປີດເດືອນ ➔</span>
+            </div>
+            <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400">
+              <div>ອ</div><div>ຈ</div><div>ຄ</div><div>ພ</div><div>ພຫ</div><div>ສ</div><div class="text-blue-700">ເສ</div>
+            </div>
+            <div class="grid grid-cols-7 gap-y-1 text-center">
+              ${miniDays}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openDailyFromCalendar = function(isoKey) {
+      switchPage('daily');
+      const picker = document.getElementById('daily-date-picker');
+      if (picker) {
+        picker.value = isoKey;
+        loadDailyLog();
+      }
+      showToast(`ເປີດບັນທຶກວັນທີ ${isoKey}`, '📅');
+    };
+
+    window.toggleDarkMode = function() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('planing2027_dark', isDark ? '1' : '0');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.innerText = isDark ? '☀️' : '🌙';
+    };
+
+    let pomodoroSeconds = 25 * 60;
+    let pomodoroInterval = null;
+
+    function updatePomodoroUI() {
+      const mins = String(Math.floor(pomodoroSeconds / 60)).padStart(2, '0');
+      const secs = String(pomodoroSeconds % 60).padStart(2, '0');
+      const disp = document.getElementById('pomodoro-display');
+      if (disp) disp.innerText = `${mins}:${secs}`;
+    }
+
+    window.adjustPomodoroMinutes = function(deltaMins) {
+      const newSeconds = Math.max(60, Math.min(180 * 60, pomodoroSeconds + deltaMins * 60));
+      pomodoroSeconds = newSeconds;
+      updatePomodoroUI();
+      const totalMins = Math.round(pomodoroSeconds / 60);
+      const badge = document.getElementById('timer-mode-badge');
+      const customInp = document.getElementById('custom-timer-mins');
+      if (badge) badge.innerText = `${totalMins} ນາທີ`;
+      if (customInp) customInp.value = String(totalMins);
+    };
+
+    window.applyCustomPomodoroInput = function() {
+      const customInp = document.getElementById('custom-timer-mins');
+      const mins = Math.max(1, Math.min(180, parseInt(customInp?.value || '25', 10) || 25));
+      resetPomodoro(mins);
+      showToast(`ຕັ້ງເວລາໂຟກັສ ${mins} ນາທີແລ້ວ`, '⏱️');
+    };
+
+    window.togglePomodoro = function() {
+      const btn = document.getElementById('pomodoro-start-btn');
+      if (pomodoroInterval) {
+        clearInterval(pomodoroInterval);
+        pomodoroInterval = null;
+        if (btn) btn.innerText = '▶ ສືບຕໍ່';
+      } else {
+        if (btn) btn.innerText = '⏸ ຢຸດຊົ່ວຄາວ';
+        pomodoroInterval = setInterval(() => {
+          if (pomodoroSeconds > 0) {
+            pomodoroSeconds--;
+            updatePomodoroUI();
+          } else {
+            clearInterval(pomodoroInterval);
+            pomodoroInterval = null;
+            if (btn) btn.innerText = '▶ ເລີ່ມ';
+            showToast('ໝົດເວລາໂຟກັສແລ້ວ! ພັກຜ່ອນຈັກໜ້ອຍ ☕', '⏰');
+          }
+        }, 1000);
+      }
+    };
+
+    window.resetPomodoro = function(mins) {
+      if (pomodoroInterval) {
+        clearInterval(pomodoroInterval);
+        pomodoroInterval = null;
+      }
+      pomodoroSeconds = mins * 60;
+      updatePomodoroUI();
+      const btn = document.getElementById('pomodoro-start-btn');
+      const badge = document.getElementById('timer-mode-badge');
+      const customInp = document.getElementById('custom-timer-mins');
+      if (btn) btn.innerText = '▶ ເລີ່ມ';
+      if (badge) badge.innerText = `${mins} ນາທີ`;
+      if (customInp) customInp.value = String(mins);
+    };
+
+    window.openGlobalSearch = function() {
+      document.getElementById('search-modal').classList.remove('hidden');
+      const inp = document.getElementById('global-search-input');
+      inp.value = '';
+      inp.focus();
+      runGlobalSearch('');
+    };
+
+    window.closeGlobalSearch = function() {
+      document.getElementById('search-modal').classList.add('hidden');
+    };
+
+    window.runGlobalSearch = function(query) {
+      const q = query.trim().toLowerCase();
+      const box = document.getElementById('global-search-results');
+      if (!q) {
+        box.innerHTML = `<div class="text-center py-6 text-slate-400">ພິມຄຳຄົ້ນຫາເພື່ອຊອກຫາ Idea, ປຶ້ມ, ລາຍງານ ຫຼື ຕາຕະລາງປະຊຸມ...</div>`;
+        return;
+      }
+
+      const results = [];
+      state.ideas.forEach(i => {
+        if ((i.title + i.detail + i.category).toLowerCase().includes(q)) {
+          results.push({ page: 'ideas', icon: '💡', title: i.title, sub: `${i.category} • ${i.detail}` });
+        }
+      });
+      state.books.forEach(b => {
+        if ((b.title + b.author + b.notes).toLowerCase().includes(q)) {
+          results.push({ page: 'books', icon: '📚', title: b.title, sub: `${b.author} (${b.progress}%)` });
+        }
+      });
+      state.milestones.forEach(m => {
+        if ((m.title + m.date + m.category).toLowerCase().includes(q)) {
+          results.push({ page: 'reports', icon: '📌', title: m.title, sub: `${m.date} • ${m.category}` });
+        }
+      });
+      (state.meetings || []).forEach(mt => {
+        if ((mt.title + mt.notes + mt.datetime).toLowerCase().includes(q)) {
+          results.push({ page: 'reports', icon: '🤝', title: mt.title, sub: `${mt.datetime} • ${mt.location}` });
+        }
+      });
+
+      if (results.length === 0) {
+        box.innerHTML = `<div class="text-center py-6 text-slate-400">ບໍ່ພົບຂໍ້ມູນທີ່ກົງກັບ "${query}"</div>`;
+        return;
+      }
+
+      box.innerHTML = results.map(r => `
+        <div onclick="switchPage('${r.page}'); closeGlobalSearch();" class="p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer flex items-center gap-3 transition">
+          <span class="text-lg">${r.icon}</span>
+          <div class="truncate">
+            <div class="font-bold text-slate-900 truncate">${r.title}</div>
+            <div class="text-[11px] text-slate-500 truncate">${r.sub}</div>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalSearch();
+      } else if (e.key === 'Escape') {
+        closeGlobalSearch();
+        closeQuickAddModal();
+        closeSidebarMenu();
+        closeModal();
+      }
+    });
+
+    window.openQuickAddModal = function(type = 'idea') {
+      document.getElementById('quick-add-modal').classList.remove('hidden');
+      switchQuickAddType(type);
+    };
+
+    window.closeQuickAddModal = function() {
+      document.getElementById('quick-add-modal').classList.add('hidden');
+    };
+
+    window.switchQuickAddType = function(type) {
+      ['idea', 'report', 'meeting', 'book'].forEach(t => {
+        const btn = document.getElementById(`qa-tab-${t}`);
+        if (btn) {
+          btn.className = t === type
+            ? 'py-2 rounded-xl bg-blue-900 text-white transition'
+            : 'py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+
+      const body = document.getElementById('qa-form-body');
+      if (type === 'idea') {
+        body.innerHTML = `
+          <select id="qa-idea-cat" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2">
+            <option value="AI">🤖 ພັດທະນາ AI</option>
+            <option value="ການສອນ">🎓 ການສອນ</option>
+            <option value="ຫ້ອງການ">🗂️ ວຽກຫ້ອງການ</option>
+            <option value="ສວນ &amp; ຊີວິດ">🌿 ສວນ &amp; ຊີວິດ</option>
+          </select>
+          <input id="qa-idea-title" type="text" placeholder="ຫົວຂໍ້ Idea..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2">
+          <textarea id="qa-idea-detail" rows="2" placeholder="ລາຍລະອຽດ..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2"></textarea>
+          <button onclick="submitQuickAdd('idea')" class="w-full bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold py-2.5 rounded-xl">ບັນທຶກ Idea</button>
+        `;
+      } else if (type === 'report') {
+        body.innerHTML = `
+          <input id="qa-rep-date" type="text" placeholder="ວັນທີກຳນົດສົ່ງ (ເຊັ່ນ: 25 ມ.ກ. 2027)" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2">
+          <input id="qa-rep-title" type="text" placeholder="ຫົວຂໍ້ລາຍງານ..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2">
+          <button onclick="submitQuickAdd('report')" class="w-full bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold py-2.5 rounded-xl">ເພີ່ມລາຍການສົ່ງລາຍງານ</button>
+        `;
+      } else if (type === 'meeting') {
+        body.innerHTML = `
+          <input id="qa-mt-dt" type="text" placeholder="ວັນທີ & ເວລາ (ເຊັ່ນ: ຈັນ 09:00)" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2">
+          <input id="qa-mt-title" type="text" placeholder="ຫົວຂໍ້ປະຊຸມ..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2">
+          <textarea id="qa-mt-notes" rows="2" placeholder="ເນື້ອຫາການປະຊຸມ..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2"></textarea>
+          <button onclick="submitQuickAdd('meeting')" class="w-full bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold py-2.5 rounded-xl">ບັນທຶກຕາຕະລາງປະຊຸມ</button>
+        `;
+      } else if (type === 'book') {
+        body.innerHTML = `
+          <input id="qa-bk-title" type="text" placeholder="ຊື່ປຶ້ມ..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2">
+          <input id="qa-bk-author" type="text" placeholder="ຜູ້ຂຽນ..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2">
+          <button onclick="submitQuickAdd('book')" class="w-full bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold py-2.5 rounded-xl">ເພີ່ມປຶ້ມໃໝ່</button>
+        `;
+      }
+    };
+
+    window.submitQuickAdd = function(type) {
+      if (type === 'idea') {
+        const title = document.getElementById('qa-idea-title').value.trim();
+        if (!title) return showToast('ກະລຸນາໃສ່ຫົວຂໍ້ Idea', '⚠️');
+        state.ideas.unshift({
+          id: 'id_' + Date.now(),
+          category: document.getElementById('qa-idea-cat').value,
+          title,
+          detail: document.getElementById('qa-idea-detail').value.trim() || 'ບໍ່ມີລາຍລະອຽດເພີ່ມເຕີມ',
+          status: 'ໄອເດຍໃໝ່',
+          date: new Date().toLocaleDateString('lo-LA')
+        });
+        renderIdeas();
+      } else if (type === 'report') {
+        const title = document.getElementById('qa-rep-title').value.trim();
+        if (!title) return showToast('ກະລຸນາໃສ່ຫົວຂໍ້ລາຍງານ', '⚠️');
+        state.milestones.push({
+          id: 'rep_' + Date.now(),
+          date: document.getElementById('qa-rep-date').value.trim() || 'ກຳນົດເອງ 2027',
+          category: 'ວັນສົ່ງລາຍງານ',
+          title,
+          done: false
+        });
+        renderReports();
+      } else if (type === 'meeting') {
+        const title = document.getElementById('qa-mt-title').value.trim();
+        if (!title) return showToast('ກະລຸນາໃສ່ຫົວຂໍ້ປະຊຸມ', '⚠️');
+        if (!state.meetings) state.meetings = [];
+        state.meetings.unshift({
+          id: 'mt_' + Date.now(),
+          datetime: document.getElementById('qa-mt-dt').value.trim() || 'ກຳນົດເວລາປະຊຸມ',
+          title,
+          location: 'ຫ້ອງປະຊຸມ / Online',
+          notes: document.getElementById('qa-mt-notes').value.trim()
+        });
+        renderMeetings();
+      } else if (type === 'book') {
+        const title = document.getElementById('qa-bk-title').value.trim();
+        if (!title) return showToast('ກະລຸນາໃສ່ຊື່ປຶ້ມ', '⚠️');
+        state.books.unshift({
+          id: 'bk_' + Date.now(),
+          title,
+          author: document.getElementById('qa-bk-author').value.trim() || 'ບໍ່ລະບຸຜູ້ຂຽນ',
+          progress: 0,
+          notes: ''
+        });
+        renderBooks();
+      }
+      saveState(false);
+      closeQuickAddModal();
+    };
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (localStorage.getItem('planing2027_dark') === '1') {
+        document.body.classList.add('dark-mode');
+        const btn = document.getElementById('theme-toggle-btn');
+        if (btn) btn.innerText = '☀️';
+      }
+      setupPWAAndOfflineSupport();
+      checkBackupReminderBanner();
+      updateSyncStatus(navigator.onLine ? 'Cloud Sync ພ້ອມໃຊ້' : 'Offline');
+      await initCloudBackend();
+      const savedSession = localStorage.getItem('planing2027_active_session');
+      if (savedSession) {
+        try {
+          completeLogin(JSON.parse(savedSession));
+          return;
+        } catch (e) {
+          localStorage.removeItem('planing2027_active_session');
+        }
+      }
+      completeLogin({ email: 'personal@planing2027.app', name: 'Personal User' }, true);
+    });
+  </script>
+
+</body></html>
